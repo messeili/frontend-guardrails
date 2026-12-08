@@ -44,7 +44,8 @@ export function makeRepo({ sub = '' } = {}) {
   for (const f of ['check-stories.mjs', 'check-locales.mjs']) {
     cpSync(path.join(STRICT, 'scripts', f), path.join(root, 'scripts', f))
   }
-  symlinkSync(path.join(KIT, 'node_modules'), path.join(root, 'node_modules'), 'dir')
+  // A junction needs no admin rights on Windows.
+  symlinkSync(path.join(KIT, 'node_modules'), path.join(root, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir')
   writeFileSync(
     path.join(root, 'package.json'),
     `${JSON.stringify({ name: 'fixture', private: true, type: 'module', guardrails: { baseBranch: 'develop' } }, null, 2)}\n`
