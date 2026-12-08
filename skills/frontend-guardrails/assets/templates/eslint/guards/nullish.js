@@ -25,7 +25,7 @@ const isValueLiteral = (node) => {
 
 const FALLBACK_OPERATORS = new Set(['??', '||'])
 
-/** `x ?? 0`, `x || ''`, `x ?? 'USD'`: a made-up value hides missing data. */
+/** `x ?? 0`, `x || ''`, `x ?? '-'`: a made-up value hides missing data. */
 export const noLiteralFallback = {
   meta: {
     type: 'problem',
@@ -34,7 +34,7 @@ export const noLiteralFallback = {
   },
   create(context) {
     const message =
-      'Literal fallback for missing data (?? 0, || "", ?? "USD"). Resolve the empty case in a model/ mapper (a named default or an explicit missing state) and render that.'
+      'Literal fallback for missing data (?? 0, || "", ?? "-"). Resolve the empty case in a model/ mapper (a named default or an explicit missing state) and render that.'
     return {
       LogicalExpression(node) {
         if (

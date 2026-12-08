@@ -91,6 +91,47 @@ const noHardcodedColors = {
   },
 }
 
+// Physical left/right utilities, with variants (md:, hover:) and negatives (-ml-2).
+const PHYSICAL_CLASS =
+  /(^|[\s:])-?(ml|mr|pl|pr|left|right|scroll-ml|scroll-mr|scroll-pl|scroll-pr|border-l|border-r|rounded-l|rounded-r|rounded-tl|rounded-tr|rounded-bl|rounded-br)(-|\s|$)|(^|[\s:])(text|float|clear)-(left|right)(\s|$)/
+
+/** Physical direction classes in className, cn()/cva()-style calls. */
+const noPhysicalDirectionClasses = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description:
+        'Tailwind classes must use logical direction utilities (RTL support).',
+    },
+    schema: [],
+  },
+  create(context) {
+    const message =
+      'Physical direction class breaks RTL. Use ms-/me-/ps-/pe-/start-/end-/text-start/text-end, border-s/e, rounded-s/e.'
+    const inClasses = (node) =>
+      context.sourceCode
+        .getAncestors(node)
+        .some(
+          (a) =>
+            (a.type === 'JSXAttribute' && a.name.name === 'className') ||
+            (a.type === 'CallExpression' && CLASS_CALLEES.has(a.callee.name))
+        )
+    const check = (node, text) => {
+      if (
+        typeof text === 'string' &&
+        PHYSICAL_CLASS.test(text) &&
+        inClasses(node)
+      ) {
+        context.report({ node, message })
+      }
+    }
+    return {
+      Literal: (node) => check(node, node.value),
+      TemplateElement: (node) => check(node, node.value.cooked),
+    }
+  },
+}
+
 /** Key name of an object property when it is static ('--w', ['--w'], --w). */
 function staticKey(prop) {
   let k = prop.key
@@ -937,17 +978,22 @@ const featurePublicApi = {
   meta: ruleMeta('Features import each other only through their index.'),
   create(context) {
     const own = FEATURE_OF_FILE.exec(context.filename)?.[1]
+    const check = (source) => {
+      const m = FEATURE_IMPORT.exec(String(source?.value))
+      if (!m || m[1] === own || m[2] === undefined) {
+        return
+      }
+      context.report({
+        node: source,
+        message: `Deep import into feature "${m[1]}". Import from @/features/${m[1]} and export what you need from its index.ts.`,
+      })
+    }
     return {
-      ImportDeclaration(node) {
-        const m = FEATURE_IMPORT.exec(String(node.source.value))
-        if (!m || m[1] === own || m[2] === undefined) {
-          return
-        }
-        context.report({
-          node: node.source,
-          message: `Deep import into feature "${m[1]}". Import from @/features/${m[1]} and export what you need from its index.ts.`,
-        })
-      },
+      ImportDeclaration: (node) => check(node.source),
+      ExportNamedDeclaration: (node) => check(node.source),
+      ExportAllDeclaration: (node) => check(node.source),
+      ImportExpression: (node) =>
+        node.source.type === 'Literal' && check(node.source),
     }
   },
 }
@@ -979,15 +1025,11 @@ export default {
     'http-client-imports': restrictedImports,
     'query-key-helpers': queryKeyHelpers,
     'no-fetch': selectorRule(
-      'CallExpression[callee.name="fetch"]',
+      'CallExpression[callee.name="fetch"], CallExpression[callee.object.name=/^(window|globalThis|self)$/][callee.property.name="fetch"]',
       'No fetch() in features. Add the endpoint to src/api (Orval or a manual hook on httpClient) and call it from a feature hook.',
       'Every request goes through the shared Axios instance.'
     ),
-    'no-physical-direction-classes': selectorRule(
-      'JSXAttribute[name.name="className"] Literal[value=/(^|\\s)(ml|mr|pl|pr|left|right)-[^\\s]+|(^|\\s)text-(left|right)(\\s|$)/]',
-      'Physical direction class breaks RTL. Use ms-/me-/ps-/pe-/start-/end-/text-start/text-end.',
-      'Tailwind classes must use logical direction utilities (RTL support).'
-    ),
+    'no-physical-direction-classes': noPhysicalDirectionClasses,
     'no-import-meta-env': selectorRule(
       'MemberExpression[object.type="MetaProperty"][property.name="env"]',
       'Read env through `env` from @/config/env, not import.meta.env.',
@@ -1000,7 +1042,7 @@ export default {
       'Role checks go through enums and shared predicates.'
     ),
     'no-direct-web-storage': selectorRule(
-      'MemberExpression[object.name=/^(sessionStorage|localStorage)$/]',
+      'MemberExpression[object.name=/^(sessionStorage|localStorage)$/], MemberExpression[object.name=/^(window|globalThis|self)$/][property.name=/^(sessionStorage|localStorage)$/]',
       'Go through src/utils/session.ts (or another storage helper) instead of touching web storage directly.',
       'Web storage access is centralised so keys and serialisation stay consistent.'
     ),
@@ -1016,7 +1058,7 @@ export default {
     'no-hardcoded-colors': noHardcodedColors,
     'no-inline-styles': noInlineStyles,
     'no-css-file-imports': selectorRule(
-      'ImportDeclaration[source.value=/\\.css$/]',
+      'ImportDeclaration[source.value=/\\.(css|scss|sass|less|styl|pcss)$/]',
       'No component CSS files. Style with Tailwind utilities; theme tokens live in src/index.css (imported once in src/main.tsx).',
       'src/index.css is the only stylesheet.'
     ),

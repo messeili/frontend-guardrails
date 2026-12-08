@@ -11,7 +11,9 @@ export function RouteErrorBoundary() {
   return (
     <div className='flex flex-col items-center gap-4 py-24 text-center'>
       <AlertTriangle className='size-10 text-destructive' />
-      <p className='text-foreground text-lg'>{t('common.errors.pageCrashed')}</p>
+      <p className='text-foreground text-lg'>
+        {t('common.errors.pageCrashed')}
+      </p>
       <Button onClick={() => window.location.reload()}>
         {t('common.actions.reload')}
       </Button>

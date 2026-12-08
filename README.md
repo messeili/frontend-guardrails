@@ -92,6 +92,17 @@ Core and strict were verified end to end on a fresh app (Vite 8, React 19.3, Typ
 
 Node 22 or 24, pnpm 10.16+ (the strict supply-chain settings are pnpm-only; the rest works with any package manager after adapting the scripts), Git. Hooks and scripts are plain Node and run on macOS, Linux and Windows.
 
+## Development
+
+The custom ESLint rules, the gate and ratchet scripts, the strict-level checks and the Claude Code hooks have tests (`node:test`, ESLint's `RuleTester`, and throwaway git repos built from the templates):
+
+```bash
+pnpm install
+pnpm test
+```
+
+CI runs them on Linux, macOS and Windows. A change to a rule or script comes with a test that fails without it.
+
 ## License
 
 MIT

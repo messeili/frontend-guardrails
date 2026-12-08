@@ -129,6 +129,17 @@ const COMPONENT_IMPORTS = {
   ],
 }
 
+const HTTP_CLIENT_IMPORTS = {
+  patterns: [
+    {
+      regex: String.raw`^axios(/|$)|^(@/|(\./|\.\./)+)api/instances(/|$)`,
+      allowTypeImports: true,
+      message:
+        'HTTP goes through src/api: add the endpoint to src/api/manual (httpClient) or regenerate, then call it from a feature hook.',
+    },
+  ],
+}
+
 /**
  * Severity is the tier: rules in TIER_2 are `warn`, every other enabled rule is
  * `error` (presets included). `off` stays off. Moving a rule between tiers is
@@ -349,19 +360,7 @@ const config = tseslint.config(
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/api/**', 'src/main.tsx'],
     rules: {
-      'project/http-client-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              regex: String.raw`^axios(/|$)|^(@/|(\./|\.\./)+)api/instances(/|$)`,
-              allowTypeImports: true,
-              message:
-                'HTTP goes through src/api: add the endpoint to src/api/manual (httpClient) or regenerate, then call it from a feature hook.',
-            },
-          ],
-        },
-      ],
+      'project/http-client-imports': ['error', HTTP_CLIENT_IMPORTS],
     },
   },
   {
@@ -406,4 +405,12 @@ const config = tseslint.config(
   }
 )
 
+// Named exports are for the kit's tests; ESLint reads only the default export.
+export {
+  COMPONENT_IMPORTS,
+  HTTP_CLIENT_IMPORTS,
+  PURE_MODULE_IMPORTS,
+  TAILWIND_RESTRICTED,
+  TIER_2,
+}
 export default tierLevels(config)

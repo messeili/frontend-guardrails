@@ -1,5 +1,6 @@
 // Runs Biome, ESLint and Knip through Node, not .cmd shims, so scripts and hooks work on Windows.
 import { spawnSync } from 'node:child_process'
+import { realpathSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -61,10 +62,25 @@ export function samePath(a, b, win = process.platform === 'win32') {
   return norm(a) === norm(b)
 }
 
-/** True when the module at `metaUrl` is the script Node was started with. */
+/**
+ * True when the module at `metaUrl` is the script Node was started with.
+ * Compares real paths: Node resolves symlinks for import.meta.url but not for
+ * argv[1] (macOS /var -> /private/var, symlinked checkouts), and a false
+ * negative here would make a gate exit 0 without checking anything.
+ */
 export function isMain(metaUrl) {
   const argv1 = process.argv[1]
-  return Boolean(argv1) && samePath(fileURLToPath(metaUrl), path.resolve(argv1))
+  if (!argv1) {
+    return false
+  }
+  const real = (p) => {
+    try {
+      return realpathSync(p)
+    } catch {
+      return p
+    }
+  }
+  return samePath(real(fileURLToPath(metaUrl)), real(path.resolve(argv1)))
 }
 
 /** Run a lint tool with the current Node binary; throws if it cannot start. */

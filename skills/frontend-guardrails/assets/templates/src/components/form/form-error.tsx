@@ -17,6 +17,7 @@ export function FormError({ error }: FormErrorProps) {
   const { t, i18n } = useTranslation()
   const isKey = (value: string): value is TranslationKey => i18n.exists(value)
   const message = error?.message
-  const text = typeof message === 'string' && isKey(message) ? t(message) : message
+  const text =
+    typeof message === 'string' && isKey(message) ? t(message) : message
   return <FieldError errors={[{ message: text }]} />
 }
