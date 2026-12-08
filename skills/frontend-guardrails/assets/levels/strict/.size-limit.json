@@ -1,0 +1,17 @@
+[
+  {
+    "name": "entry JS (compressed)",
+    "path": "dist/assets/index-*.js",
+    "limit": "250 kB"
+  },
+  {
+    "name": "all JS (compressed)",
+    "path": "dist/assets/*.js",
+    "limit": "1.2 MB"
+  },
+  {
+    "name": "CSS (compressed)",
+    "path": "dist/assets/*.css",
+    "limit": "40 kB"
+  }
+]

@@ -1,0 +1,13 @@
+# ADAPT: teams or people. Guardrail files need an owner's review, so nobody
+# loosens a rule, raises the baseline or adds a legacy entry unnoticed.
+# Bitbucket: same syntax in .bitbucket/CODEOWNERS (Premium) or a default reviewer rule.
+*                         @your-org/frontend
+/AGENTS.md                @your-org/frontend-leads
+/eslint.config.js         @your-org/frontend-leads
+/eslint/                  @your-org/frontend-leads
+/biome.json               @your-org/frontend-leads
+/lint-baseline.json       @your-org/frontend-leads
+/scripts/                 @your-org/frontend-leads
+/.claude/                 @your-org/frontend-leads
+/.husky/                  @your-org/frontend-leads
+/pnpm-workspace.yaml      @your-org/frontend-leads

@@ -1,0 +1,68 @@
+# Copy to .github/workflows/verify.yml. ADAPT: branches and level. Steps marked
+# `# strict` / `# max` belong to those levels: uncomment the ones for the chosen
+# level, delete the rest. Make `verify` (and `browser`) required checks and
+# protect the base branches. Renovate (strict) pins these actions to SHAs.
+name: verify
+on:
+  pull_request:
+  push:
+    branches: [develop, master]
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      # PRs compare with their target branch; pushes with the configured base.
+      BASE: ${{ github.base_ref || 'develop' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4 # reads packageManager from package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: PR title follows Conventional Commits (squash merges use it)
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: echo "$TITLE" | pnpm exec commitlint
+      - run: pnpm type-check
+      - run: pnpm lint:changed "origin/$BASE"
+      - run: pnpm lint
+      - run: pnpm lint:baseline-guard "origin/$BASE"
+        if: github.event_name == 'pull_request'
+      - run: pnpm doctor:changed --base "origin/$BASE"
+      # - run: pnpm audit:prod          # strict
+      # - run: pnpm secrets             # strict
+      # - run: pnpm locales:check       # strict
+      # - run: pnpm stories:check "origin/$BASE"   # strict
+      # - run: pnpm cycles              # strict
+      # - run: pnpm test:coverage       # strict
+      # - run: pnpm pr:size --base "origin/$BASE"  # max
+      #   if: github.event_name == 'pull_request'
+      - run: pnpm build
+      # - run: pnpm size                # strict
+      # - run: pnpm lhci                # max
+
+  # browser:                            # strict (stories), max (e2e, visual)
+  #   runs-on: ubuntu-latest
+  #   container: mcr.microsoft.com/playwright:v1.0.0-noble   # ADAPT: same version as @playwright/test
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: pnpm/action-setup@v4
+  #     - uses: actions/setup-node@v4
+  #       with:
+  #         node-version-file: .nvmrc
+  #         cache: pnpm
+  #     - run: pnpm install --frozen-lockfile
+  #     - run: pnpm test:stories        # strict
+  #     - run: pnpm build-storybook     # max
+  #     - run: pnpm test:visual         # max
+  #     - run: pnpm test:e2e            # max

@@ -1,0 +1,35 @@
+{
+  "common": {
+    "actions": {
+      "save": "Save",
+      "retry": "Try again",
+      "reload": "Reload"
+    },
+    "errors": {
+      "generic": "Something went wrong.",
+      "loadFailed": "This page could not be loaded.",
+      "pageCrashed": "Something broke on this page."
+    }
+  },
+  "tasks": {
+    "status": {
+      "todo": "To do",
+      "inProgress": "In progress",
+      "done": "Done"
+    },
+    "list": {
+      "empty": "No tasks yet.",
+      "noDueDate": "No due date"
+    },
+    "form": {
+      "title": "Title",
+      "dueDate": "Due date",
+      "titleRequired": "Enter a title.",
+      "titleTooLong": "Keep the title under 120 characters.",
+      "created": "Task created."
+    },
+    "page": {
+      "title": "Tasks"
+    }
+  }
+}

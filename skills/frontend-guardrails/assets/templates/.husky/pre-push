@@ -1,0 +1,17 @@
+# Changed-lines checks compare with the base branch (package.json
+# guardrails.baseBranch). Before it exists (first push) they run on everything.
+BASE="$(node scripts/base-ref.mjs)"
+# ADAPT: on large repos (lint:ratchet over ~2 min) keep the ratchet in CI only.
+pnpm lint:ratchet
+if [ -n "$BASE" ]; then
+  pnpm knip:changed
+  pnpm doctor:changed --base "$BASE"
+else
+  echo "pre-push: base branch not found (first push), running full knip and React Doctor"
+  pnpm knip
+  pnpm doctor:full
+fi
+# strict level appends its checks below this line, inside the same pattern:
+#   if [ -n "$BASE" ]; then pnpm vitest run --project unit --changed "$BASE"; else pnpm test; fi
+#   pnpm stories:check
+#   pnpm locales:check

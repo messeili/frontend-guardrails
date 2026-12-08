@@ -1,0 +1,14 @@
+# Supply-chain settings (pnpm 10.16+; pnpm 11 already waits 1 day by default).
+# A new version must be 7 days old before it can be installed: most malicious
+# releases are caught and pulled within that window.
+minimumReleaseAge: 10080
+# ADAPT: only for an urgent security fix; remove the entry once it ages in.
+minimumReleaseAgeExclude: []
+# Only these packages may run install scripts; any other build script fails
+# the install until someone reviews it and adds it here.
+onlyBuiltDependencies:
+  - '@biomejs/biome'
+  - '@swc/core'
+  - esbuild
+  - msw
+strictDepBuilds: true

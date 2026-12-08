@@ -1,0 +1,21 @@
+{
+  "scripts": {
+    "test": "vitest run --project unit",
+    "test:watch": "vitest --project unit",
+    "test:coverage": "vitest run --project unit --coverage",
+    "test:stories": "vitest run --project storybook",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "stories:check": "node scripts/check-stories.mjs --base",
+    "locales:check": "node scripts/check-locales.mjs",
+    "cycles": "depcruise src --config .dependency-cruiser.cjs",
+    "size": "size-limit",
+    "secrets": "secretlint \"**/*\"",
+    "audit:prod": "pnpm audit --prod --audit-level high",
+    "aged-version": "node scripts/aged-version.mjs",
+    "stories:backlog": "node scripts/check-stories.mjs --all"
+  },
+  "lint-staged": {
+    "*": "secretlint"
+  }
+}

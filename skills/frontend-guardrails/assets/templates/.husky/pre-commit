@@ -1,0 +1,19 @@
+# Merge commits carry other people's lines; the changed-lines gate would judge
+# all of them. Formatting and lint already ran on the source branches.
+if [ -f "$(git rev-parse --git-path MERGE_HEAD)" ]; then
+  echo "pre-commit: merge commit, skipping lint-staged"
+  exit 0
+fi
+# Detached HEAD (rebase, bisect, CI checkout) has no branch name to validate.
+if git symbolic-ref -q HEAD >/dev/null; then
+  branch="$(git symbolic-ref --short HEAD)"
+  # Work happens on feature branches; develop/master change only through PRs.
+  case "$branch" in
+    develop|master|main|staging)
+      echo "pre-commit: no direct commits on $branch. Create a branch: git switch -c feat/<name>"
+      exit 1
+      ;;
+  esac
+  pnpm validate-branch-name
+fi
+pnpm lint-staged

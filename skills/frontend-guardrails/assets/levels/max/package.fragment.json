@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "build:e2e": "vite build --mode e2e",
+    "test:e2e": "playwright test",
+    "test:visual": "playwright test --config playwright.visual.config.ts",
+    "lhci": "pnpm build:e2e && lhci autorun",
+    "pr:size": "node scripts/check-pr-size.mjs",
+    "preview": "vite preview"
+  }
+}

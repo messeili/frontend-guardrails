@@ -1,0 +1,20 @@
+{
+  "name": "frontend-guardrails",
+  "description": "React + Vite + TypeScript stack (TanStack Query, Orval, nuqs, Tailwind v4, shadcn/ui) with enforced guardrails at three levels, for new and existing repos.",
+  "version": "1.0.0",
+  "author": {
+    "name": "messeili"
+  },
+  "homepage": "https://github.com/messeili/frontend-guardrails",
+  "repository": "https://github.com/messeili/frontend-guardrails",
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "vite",
+    "typescript",
+    "guardrails",
+    "eslint",
+    "biome",
+    "agents-md"
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "pattern": "^(develop|master|staging)$|^(feat|feature|fix|bugfix|bugFix|hotfix|chore|refactor|docs|style|perf|test|ci|build|release)/[A-Za-z0-9._-]+$",
+  "errorMsg": "Branch name must be <type>/<short-description>, e.g. fix/ABC-123-short-name. Types: feat feature fix bugfix hotfix chore refactor docs style perf test ci build release."
+}

@@ -1,0 +1,59 @@
+# ADAPT: branches, Node image, level. Steps marked `# strict` / `# max` belong
+# to those levels: uncomment the ones for the chosen level, delete the rest.
+# Make the PR pipeline a required check ("require passing builds") and protect
+# the base branches.
+image: node:24
+
+clone:
+  depth: full # changed-lines checks need the merge base with the target branch
+
+definitions:
+  caches:
+    pnpm: $HOME/.local/share/pnpm/store
+  steps:
+    - step: &verify
+        name: verify
+        caches: [pnpm]
+        script:
+          - corepack enable # uses packageManager from package.json
+          - pnpm install --frozen-lockfile
+          - export BASE="${BITBUCKET_PR_DESTINATION_BRANCH:-develop}"
+          - git fetch origin "+refs/heads/$BASE:refs/remotes/origin/$BASE"
+          - pnpm type-check
+          - pnpm lint:changed "origin/$BASE"
+          - pnpm lint
+          - if [ -n "$BITBUCKET_PR_ID" ]; then pnpm lint:baseline-guard "origin/$BASE"; fi
+          - pnpm doctor:changed --base "origin/$BASE"
+          # - pnpm audit:prod          # strict
+          # - pnpm secrets             # strict
+          # - pnpm locales:check       # strict
+          # - pnpm stories:check "origin/$BASE"   # strict
+          # - pnpm cycles              # strict
+          # - pnpm test:coverage       # strict
+          # - pnpm pr:size --base "origin/$BASE"  # max
+          - pnpm build
+          # - pnpm size                # strict
+          # - pnpm lhci                # max
+    # - step: &browser               # strict (stories), max (e2e, visual)
+    #     name: browser tests
+    #     image: mcr.microsoft.com/playwright:v1.0.0-noble   # ADAPT: same version as @playwright/test
+    #     caches: [pnpm]
+    #     script:
+    #       - corepack enable
+    #       - pnpm install --frozen-lockfile
+    #       - pnpm test:stories        # strict
+    #       - pnpm build-storybook     # max
+    #       - pnpm test:visual         # max
+    #       - pnpm test:e2e            # max
+
+pipelines:
+  pull-requests:
+    '**':
+      - parallel:
+          - step: *verify
+          # - step: *browser
+  branches:
+    develop:
+      - step: *verify
+    master:
+      - step: *verify

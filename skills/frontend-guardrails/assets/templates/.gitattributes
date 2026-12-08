@@ -1,0 +1,14 @@
+# Check out LF on every OS, whatever core.autocrlf says. Biome enforces LF,
+# and the husky hooks are sh scripts that break with CRLF on Windows.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.xlsx binary

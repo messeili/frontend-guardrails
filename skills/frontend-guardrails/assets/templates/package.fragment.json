@@ -1,0 +1,41 @@
+{
+  "engines": {
+    "node": "22.x || 24.x",
+    "pnpm": ">=10"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "type-check": "tsc -b --noEmit",
+    "lint": "node scripts/lint-ratchet.mjs",
+    "lint:fix": "node scripts/lint-ratchet.mjs --fix",
+    "lint:changed": "node scripts/lint-changed.mjs --base",
+    "knip:changed": "node scripts/lint-changed.mjs --base --knip-only",
+    "lint:ratchet": "node scripts/lint-ratchet.mjs",
+    "lint:ratchet:update": "node scripts/lint-ratchet.mjs --update",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "knip": "knip",
+    "generate:api": "orval --config ./orval.config.ts",
+    "prepare": "husky",
+    "guardrails:assess": "node scripts/assess-rules.mjs --out docs/guardrails-assessment.md",
+    "doctor:changed": "react-doctor . --scope lines --verbose --no-telemetry",
+    "doctor:full": "react-doctor . --verbose --no-telemetry",
+    "lint:baseline-guard": "node scripts/lint-ratchet.mjs --against"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "biome check --write --linter-enabled=false --no-errors-on-unmatched",
+      "node scripts/lint-changed.mjs --staged"
+    ],
+    "*.{js,mjs,cjs,json,jsonc,css}": [
+      "biome check --write --linter-enabled=false --no-errors-on-unmatched --files-ignore-unknown=true",
+      "node scripts/lint-changed.mjs --staged"
+    ],
+    "*.{html,md}": "biome check --write --linter-enabled=false --no-errors-on-unmatched --files-ignore-unknown=true"
+  },
+  "guardrails": {
+    "baseBranch": "develop"
+  }
+}

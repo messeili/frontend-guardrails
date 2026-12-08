@@ -1,0 +1,17 @@
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.env.*
+!.env.e2e
+!.env.example
+*.log
+.DS_Store
+.idea
+coverage
+
+# Editor settings are shared; the rest of .vscode is personal
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

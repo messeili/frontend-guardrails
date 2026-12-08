@@ -1,0 +1,42 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":semanticCommits",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "rangeStrategy": "pin",
+  "prConcurrentLimit": 5,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": [
+      "before 6am on monday"
+    ]
+  },
+  "packageRules": [
+    {
+      "matchDepTypes": [
+        "devDependencies"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "dev dependencies (non-major)"
+    },
+    {
+      "description": "New rules move lint-baseline.json: update together and re-baseline in the same PR.",
+      "matchPackageNames": [
+        "@biomejs/biome",
+        "react-doctor",
+        "knip",
+        "/^eslint/",
+        "/^@typescript-eslint/",
+        "typescript-eslint"
+      ],
+      "groupName": "lint tooling"
+    }
+  ]
+}
