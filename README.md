@@ -48,7 +48,7 @@ npx skills add messeili/frontend-guardrails -g -a claude-code -y
 npx skills add messeili/frontend-guardrails -a claude-code -a codex -a cursor -y
 ```
 
-Update with `npx skills update`, remove with `npx skills remove frontend-guardrails`.
+Remove with `npx skills remove frontend-guardrails`.
 
 ### Claude Code plugin
 
@@ -68,6 +68,19 @@ claude plugin install frontend-guardrails@frontend-guardrails
 ### Manually
 
 Copy `skills/frontend-guardrails/` into your agent's skills folder (`~/.claude/skills/` for Claude Code, `.agents/skills/` for most others).
+
+## Update
+
+Check the [latest release](https://github.com/messeili/frontend-guardrails/releases/latest) for the version and changes.
+
+For installations made with the skills CLI, run `npx skills update`. For the Claude Code plugin, run the following commands and restart Claude Code.
+
+```bash
+claude plugin marketplace update frontend-guardrails
+claude plugin update frontend-guardrails@frontend-guardrails
+```
+
+For a manual installation, copy the release’s `skills/frontend-guardrails/` directory into your agent’s skills folder. The installed `SKILL.md` records its version under `metadata.version`.
 
 ## Use
 

@@ -1,5 +1,7 @@
 ---
 name: frontend-guardrails
+metadata:
+  version: "1.2.0"
 description: Audit how a frontend repository enforces its rules, or set up and improve guardrails for a React, Vite and TypeScript app. Use for read-only enforcement reviews, greenfield architecture and tooling, or measured adoption in an existing repo. Provides core, strict and max levels with lint gates, CI, accessibility checks and browser tests. For other stacks, adapt the enforcement workflow to the project's tools.
 ---
 
