@@ -52,3 +52,30 @@ describe('lint-ratchet', { concurrency: false }, () => {
     assert.equal(same.status, 0, same.out)
   })
 })
+
+for (const sub of ['', 'apps/web']) {
+  it(`verifies adoption and subsequent comparisons in ${sub || 'the Git root'}`, () => {
+    const repo = makeRepo({ sub })
+    repo.write('src/example.ts', '// @ts-ignore\nexport const value = 1\n')
+    repo.commit()
+    const check = (...args) => repo.node('scripts/lint-ratchet.mjs', ...args)
+    const initial = check('--update')
+    assert.equal(initial.status, 0, initial.out)
+    const measured = baseline(repo)
+    assert.equal(measured['suppressions:ts-ignore'], 1)
+    repo.commit('chore: first baseline')
+    for (const ref of ['HEAD~1', 'HEAD']) {
+      const result = check('--against', ref)
+      assert.equal(result.status, 0, result.out)
+    }
+    repo.write('lint-baseline.json', JSON.stringify({ ...measured, 'suppressions:ts-ignore': 2 }, null, 2) + '\n')
+    const inflated = check('--against', 'HEAD~1')
+    assert.notEqual(inflated.status, 0, inflated.out)
+    assert.match(inflated.out, /differs from measured/)
+    const raised = check('--against', 'HEAD')
+    assert.equal(raised.status, 1, raised.out)
+    assert.match(raised.out, /higher than/)
+    assert.notEqual(check('--against', 'missing-ref').status, 0)
+    assert.notEqual(check('--against').status, 0)
+  })
+}

@@ -1,11 +1,17 @@
 ---
 name: frontend-guardrails
-description: Apply a layered React + Vite + TypeScript frontend architecture (app / pages / features / domain / shared, framework-free business logic, business-agnostic UI) and stack (Tailwind v4, shadcn/ui, TanStack Query, Orval API codegen from OpenAPI, nuqs URL state, React Hook Form + Zod, Zustand, i18next) and its enforced guardrails at one of three levels — core (AGENTS.md rules, Biome, ESLint project guards, two-tier changed-lines gate, lint ratchet, knip, React Doctor, husky, commitlint, Claude Code hooks, CI), strict (+ Vitest/MSW, Storybook with a11y tests, Zod response validation, supply-chain, locale checks, bundle budget) or max (+ Playwright E2E with axe, visual regression, Lighthouse CI, Sentry, CODEOWNERS) — to a new repo, or to an existing repo after measuring every rule against it and deciding per rule how strictly it can be applied without breaking work or behaviour. Use when asked to set up, bootstrap, standardize or refactor a frontend repo to this stack, add guardrails or lint enforcement, write AGENTS.md rules with checks, or audit how a repo enforces its rules. For non-React repos, use only the enforcement machinery.
+description: Audit how a frontend repository enforces its rules, or set up and improve guardrails for a React, Vite and TypeScript app. Use for read-only enforcement reviews, greenfield architecture and tooling, or measured adoption in an existing repo. Provides core, strict and max levels with lint gates, CI, accessibility checks and browser tests. For other stacks, adapt the enforcement workflow to the project's tools.
 ---
 
 # Frontend guardrails
 
 Paths below are relative to this skill's folder. `assets/templates/` mirrors a repo root; every project decision in it is marked `ADAPT` (`grep -rn ADAPT assets/templates`).
+
+## Audit an existing setup
+
+For a review or audit request, start with the repository as it stands. Trace each relevant written rule to its configuration, exact command, hook or CI job, and evidence that it runs on the target branch. Distinguish a local hook, a configured CI job and a host-required check. If branch protection is inaccessible, mark it unverified. Inspect existing logs or run available read-only checks where useful.
+
+Report the highest-impact gaps first. For each, give the rule, enforcement point, evidence and smallest correction. Finish with the findings. Level selection, installation and migration planning apply when the user asks to change the repo.
 
 ## Levels
 
@@ -86,8 +92,8 @@ Lay the app out as in `references/architecture.md` (`app / pages / features / do
 
 Copy from `assets/templates/` (they are written for this layout):
 - `src/main.tsx` (providers: QueryClient, `NuqsAdapter`, router, toaster, dev-only devtools), `src/app/router.tsx` (one `createBrowserRouter` tree; the root route has `errorElement: <RouteErrorBoundary />`), `src/app/route-error-boundary.tsx`.
-- `src/shared/config/env.ts` + `.env.example` (one line per `VITE_*` var; copy to `.env`), `src/shared/api/{query-client,handle-server-error,query-invalidation,session}.ts`, `src/shared/lib/assert-never.ts` (+ tests at strict), `src/shared/types/i18n.ts` (`TranslationKey`), `src/shared/i18n/{index.ts,i18next.d.ts,form-error.tsx}` (typed keys from day one).
-- `src/shared/api/http-client.ts` from `assets/examples/shared/api/http-client.ts`; adapt its auth endpoints.
+- `src/shared/config/env.ts` + `.env.example` (one line per `VITE_*` var; copy to `.env`), `src/shared/api/{query-client,handle-server-error,query-invalidation}.ts`, `src/shared/lib/assert-never.ts` (+ tests at strict), `src/shared/types/i18n.ts` (`TranslationKey`), `src/shared/i18n/{index.ts,i18next.d.ts,form-error.tsx}` (typed keys from day one).
+- Match the HTTP client to the backend's session contract. For per-tab bearer auth with rotating access and refresh tokens, copy `assets/examples/shared/api/http-client.ts` and the session helper in `assets/templates/src/shared/api/session.ts` (plus its test at strict). Adapt the exchange payload, endpoints and signed-out route. For cookie sessions use the backend's credential and CSRF conventions. Public APIs need only the transport and response handling. Keep the matching `AGENTS.md` rules and examples in sync.
 - `orval.config.ts` if the backend has OpenAPI docs (Orval generates the React Query hooks and types into `src/shared/api/generated`; `pnpm generate:api`); otherwise hand-written endpoint hooks in `src/features/<x>/api/`, shaped like `assets/examples/features/tasks/api/tasks.ts`.
 - Each feature exports its public API from `index.ts`, and each route renders a page from `src/pages/` (see `assets/examples/`).
 - All shareable UI state (filters, pagination, tabs, wizard steps) lives in the URL through nuqs parsers in a per-feature `url-state.ts`.

@@ -22,6 +22,9 @@ const allowRaise = process.argv.includes('--allow-raise')
 const withTsc = process.argv.includes('--with-tsc')
 const againstAt = process.argv.indexOf('--against')
 const against = againstAt === -1 ? undefined : process.argv[againstAt + 1]
+if (againstAt !== -1 && (!against || against.startsWith('-'))) {
+  die('--against requires a Git ref')
+}
 
 function die(msg) {
   console.error(msg)
@@ -188,12 +191,13 @@ function tscCounts() {
   return counts
 }
 
-if (against !== undefined) {
-  const r = spawnSync('git', ['show', `${against}:lint-baseline.json`], {
-    cwd: ROOT,
-    encoding: 'utf8',
-  })
-  const before = r.status === 0 ? JSON.parse(r.stdout) : {}
+function checkEstablishedBaseline(ref) {
+  const commit = git(['rev-parse', '--verify', `${ref}^{commit}`]).trim()
+  const name = 'lint-baseline.json'
+  if (!git(['ls-tree', '-z', commit, '--', name])) {
+    return // Initial adoption: verify the proposed counts below.
+  }
+  const before = JSON.parse(git(['show', `${commit}:./${name}`]))
   const now = JSON.parse(readFileSync(BASELINE, 'utf8'))
   const raised = Object.entries(now)
     .filter(([k, n]) => n > (before[k] ?? 0))
@@ -206,6 +210,10 @@ if (against !== undefined) {
   }
   console.log(`baseline ok: not raised vs ${against}`)
   process.exit(0)
+}
+
+if (against !== undefined) {
+  checkEstablishedBaseline(against)
 }
 
 if (fix) {
@@ -222,6 +230,17 @@ const sorted = Object.fromEntries(
   Object.entries(current).sort(([a], [b]) => a.localeCompare(b))
 )
 const total = Object.values(current).reduce((a, b) => a + b, 0)
+
+if (against !== undefined) {
+  const proposed = JSON.parse(readFileSync(BASELINE, 'utf8'))
+  for (const rule of new Set([...Object.keys(proposed), ...Object.keys(current)])) {
+    if ((proposed[rule] ?? 0) !== (current[rule] ?? 0)) {
+      die(`initial baseline differs from measured count for ${rule}`)
+    }
+  }
+  console.log('initial baseline matches measured findings')
+  process.exit(0)
+}
 
 if (update) {
   const old = existsSync(BASELINE)

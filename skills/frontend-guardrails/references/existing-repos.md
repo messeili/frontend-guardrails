@@ -59,6 +59,8 @@ Legacy list: only for a file where any one-line change would otherwise force a r
 
 Bring the user a short table: rules switched to tier 1 now, rules baselined, migration rules, rules dropped, legacy entries. Wait for a yes.
 
+For the first setup PR, generate the baseline with the agreed configuration and review its counts alongside the assessment. CI's baseline guard recomputes the initial counts and requires an exact match. Subsequent PRs compare the package's baseline with its copy on the target branch. If adopting the TypeScript ratchet, pass `--with-tsc` to the update, lint and baseline-guard commands alike.
+
 ## 4. What to copy into an existing app
 
 The kit's `src/` files are written for a new app. In an existing one:

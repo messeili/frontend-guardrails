@@ -13,28 +13,24 @@ const NO_REFRESH = ['/auth/login', '/auth/refresh']
 
 const AXIOS_INSTANCE = axios.create({ baseURL: env.API_BASE_URL })
 
-type Retryable = InternalAxiosRequestConfig & { _retried?: boolean }
-
-let refreshing: Promise<string> | undefined
-
-/** One refresh call shared by every request that got a 401 meanwhile. */
-function refreshAccessToken(): Promise<string> {
-  refreshing ??= axios
-    .post<{ accessToken: string; refreshToken: string }>(
-      `${env.API_BASE_URL}/auth/refresh`,
-      { refreshToken: session.getRefreshToken() }
-    )
-    .then(({ data }) => {
-      session.setTokens(data.accessToken, data.refreshToken)
-      return data.accessToken
-    })
-    .finally(() => {
-      refreshing = undefined
-    })
-  return refreshing
+type Retryable = InternalAxiosRequestConfig & {
+  _retried?: boolean
+  _session?: number
 }
 
-AXIOS_INSTANCE.interceptors.request.use((config) => {
+async function exchange(refreshToken: string) {
+  const { data } = await axios.post<{ accessToken: string; refreshToken: string }>(
+    `${env.API_BASE_URL}/auth/refresh`,
+    { refreshToken }
+  )
+  return data
+}
+
+AXIOS_INSTANCE.interceptors.request.use((config: Retryable) => {
+  config._session ??= session.getGeneration()
+  if (config._session !== session.getGeneration()) {
+    throw new Error('Session changed before request')
+  }
   const headers = AxiosHeaders.from(config.headers)
   const token = session.getAccessToken()
   if (token !== undefined) {
@@ -56,18 +52,21 @@ AXIOS_INSTANCE.interceptors.response.use(
       error.response?.status !== 401 ||
       original === undefined ||
       original._retried === true ||
+      original._session !== session.getGeneration() ||
       skip
     ) {
       throw error
     }
     original._retried = true
     try {
-      const token = await refreshAccessToken()
+      const token = await session.refresh(exchange)
       original.headers.set('Authorization', `Bearer ${token}`)
       return AXIOS_INSTANCE(original)
     } catch {
-      session.clear()
-      window.location.assign('/sign-in')
+      if (original._session === session.getGeneration()) {
+        session.clear()
+        window.location.assign('/sign-in')
+      }
       throw error
     }
   }

@@ -143,7 +143,7 @@ src/
 Where requests live:
 
 - `src/shared/api/generated`: Orval output, one hook per operation plus `get…QueryKey(params)` and `get…QueryOptions(params, options)`. Never hand-edited; `pnpm generate:api`.
-- `features/<x>/api`: endpoints missing from the spec, in the generated style: `httpClient`, exported `get…QueryKey`, `queryOptions()` object and `use…` hook. `src/shared/api/http-client.ts` is the only Axios instance (auth header, `Accept-Language`, 401 refresh queue); `query-client.ts` is the QueryClient (global mutation error toast, opt out with `meta: { skipGlobalErrorHandler: true }`).
+- `features/<x>/api`: endpoints missing from the spec, in the generated style: `httpClient`, exported `get…QueryKey`, `queryOptions()` object and `use…` hook. `src/shared/api/http-client.ts` is the only Axios instance (ADAPT to the backend session contract: bearer auth and 401 refresh, cookie credentials, or public transport; send `Accept-Language` where supported); `query-client.ts` is the QueryClient (global mutation error toast, opt out with `meta: { skipGlobalErrorHandler: true }`).
 - `features/<x>/hooks/` (or `features/<x>/api/` for a feature-only endpoint): the only callers of generated and manual hooks. A feature hook wraps the query or mutation, maps DTO to view model with `select` or a `domain/` mapper, owns `enabled`, invalidation and the success toast (`t(key)` here, never in `domain/`), and returns plain values and callbacks.
 - Components never call `useQuery`/`useMutation`/`useQueryClient` or import the API layer at runtime. (`project/component-imports`)
 
@@ -259,7 +259,7 @@ These rules are tier 1 (see Tooling contract); `.claude/hooks/block-custom-css.m
 
 - `src/app/router.tsx` holds the route tree (`createBrowserRouter`); each route renders a page; access is enforced by guard routes such as `ProtectedRoute` and `RoleRoute`. <!-- ADAPT: list the guards -->
 - `src/features/<x>/` self-contained features, public API in `index.ts`.
-- `src/shared/api/generated` Orval output (never hand-edited); `src/shared/api/{http-client,query-client,session}.ts` the one HTTP client, query client and token storage.
+- `src/shared/api/generated` Orval output (never hand-edited); `src/shared/api/{http-client,query-client,session}.ts` the HTTP client, query client and optional per-tab bearer token storage.
 - `src/shared/ui/primitives` shadcn components (vendored); `src/shared/ui/page-states` loading / error / empty renderers.
 - `src/shared/i18n` i18next setup, locale files, `FormError`.
 <!-- ADAPT: feature-specific patterns that span files (wizards, scoped providers). -->

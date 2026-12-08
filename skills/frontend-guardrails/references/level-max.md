@@ -22,7 +22,7 @@ async function start() {
 void start()
 ```
 
-- `e2e/smoke.spec.ts`: one spec per critical flow (ADAPT), each ending with an axe scan (WCAG 2.2 AA), plus dark mode + RTL.
+- `e2e/smoke.spec.ts`: one spec per critical flow (ADAPT), each ending with an axe scan (WCAG 2.2 AA), plus a keyboard flow with focus assertions. Substitute the app’s actual controls and expected initial focus. For RTL products, use the real language picker in the dark-mode test and check document direction. Omit the locale case for single-direction products.
 
 Enforced by: `pnpm test:e2e` in CI, required check.
 
