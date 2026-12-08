@@ -10,11 +10,12 @@
     "ignoreUnknown": true,
     "includes": [
       "**",
-      "!src/api/generated",
+      "!src/shared/api/generated",
       "!pnpm-lock.yaml",
       "!public",
       "!.idea",
-      "!.claude"
+      "!.claude/skills",
+      "!.claude/settings.local.json"
     ]
   },
   "formatter": {
@@ -55,15 +56,11 @@
               ":PACKAGE_WITH_PROTOCOL:",
               ":PACKAGE:",
               "@/assets/**",
-              "@/api/**",
-              "@/stores/**",
-              "@/lib/**",
-              "@/utils/**",
-              "@/constants/**",
-              "@/hooks/**",
-              "@/components/ui/**",
-              "@/components/**",
+              "@/shared/**",
+              "@/domain/**",
               "@/features/**",
+              "@/pages/**",
+              "@/app/**",
               ":ALIAS:",
               ":PATH:",
               ":STYLE:"
@@ -75,7 +72,11 @@
   },
   "linter": {
     "enabled": true,
-    "includes": ["**", "!src/components/ui/**", "!src/api/generated/**"],
+    "includes": [
+      "**",
+      "!src/shared/ui/primitives/**",
+      "!src/shared/api/generated/**"
+    ],
     "rules": {
       "preset": "recommended",
       "correctness": {

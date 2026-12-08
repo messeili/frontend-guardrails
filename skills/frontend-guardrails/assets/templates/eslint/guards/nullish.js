@@ -34,7 +34,7 @@ export const noLiteralFallback = {
   },
   create(context) {
     const message =
-      'Literal fallback for missing data (?? 0, || "", ?? "-"). Resolve the empty case in a model/ mapper (a named default or an explicit missing state) and render that.'
+      'Literal fallback for missing data (?? 0, || "", ?? "-"). Resolve the empty case in a domain/ mapper (a named default or an explicit missing state) and render that.'
     return {
       LogicalExpression(node) {
         if (
@@ -59,7 +59,7 @@ export const noNullChecksInComponents = {
   },
   create(context) {
     const message =
-      'Null handling in a component. Map the DTO to a view model in model/ (resolve empty values there, or use a discriminated union) and render it as is.'
+      'Null handling in a component. Map the DTO to a view model in domain/ (resolve empty values there, or use a discriminated union) and render it as is.'
     return {
       BinaryExpression(node) {
         if (
@@ -78,7 +78,7 @@ export const noNullChecksInComponents = {
 
 /**
  * `x ?? undefined`, `x ?? null`, `x || null`: switching between the two empty
- * values belongs at the boundary (src/api, model/), see eslint.config.js.
+ * values belongs at the boundary (the API layer, domain/), see eslint.config.js.
  * `str || undefined` is allowed: it turns '' into "no value", not null.
  */
 export const noNullishConversion = {
@@ -89,7 +89,7 @@ export const noNullishConversion = {
   },
   create(context) {
     const message =
-      'null/undefined conversion outside the boundary. Convert once in a model/ mapper or src/api (JSON bodies that clear a field, query results); the rest of the app reads the mapped value.'
+      'null/undefined conversion outside the boundary. Convert once in a domain/ mapper or the API layer (JSON bodies that clear a field, query results); the rest of the app reads the mapped value.'
     return {
       LogicalExpression(node) {
         const isConversion =

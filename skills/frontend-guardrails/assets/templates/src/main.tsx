@@ -5,11 +5,11 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v8'
 import { RouterProvider } from 'react-router'
 import { Toaster } from 'sonner'
-import { queryClient } from '@/api/instances/queryInstance'
-import '@/i18n'
+import { queryClient } from '@/shared/api/query-client'
+import '@/shared/i18n'
 import '@/index.css'
-import { env } from '@/config/env'
-import { router } from '@/router'
+import { env } from '@/shared/config/env'
+import { router } from '@/app/router'
 
 // Dev only: lazy, so the devtools never ship in production builds.
 const ReactQueryDevtools = env.DEV

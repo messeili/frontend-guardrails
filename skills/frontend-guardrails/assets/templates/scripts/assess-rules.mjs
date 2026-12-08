@@ -65,7 +65,9 @@ function git(args) {
   return r.stdout
 }
 
-const VENDORED = new RegExp(`^${SRC}/(api/generated|components/ui)/`)
+const VENDORED = new RegExp(
+  `^${SRC}/(shared/api/generated|shared/ui/primitives)/`
+)
 const tracked = git(['ls-files', '-z']).split('\0').filter(Boolean)
 const trackedSet = new Set(tracked)
 const inSrc = (f) => f.startsWith(`${SRC}/`) && !VENDORED.test(f)

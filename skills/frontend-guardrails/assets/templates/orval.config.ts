@@ -18,13 +18,13 @@ export default defineConfig({
     },
     output: {
       mode: 'tags-split',
-      target: 'src/api/generated',
-      schemas: 'src/api/generated/model',
+      target: 'src/shared/api/generated',
+      schemas: 'src/shared/api/generated/model',
       client: 'react-query',
       httpClient: 'axios',
       override: {
         mutator: {
-          path: 'src/api/instances/http-client.ts',
+          path: 'src/shared/api/http-client.ts',
           name: 'httpClient',
         },
       },

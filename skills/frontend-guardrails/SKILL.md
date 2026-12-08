@@ -1,6 +1,6 @@
 ---
 name: frontend-guardrails
-description: Apply a React + Vite + TypeScript frontend stack (Tailwind v4, shadcn/ui, TanStack Query, Orval API codegen from OpenAPI, nuqs URL state, React Hook Form + Zod, Zustand, i18next) and its enforced guardrails at one of three levels — core (AGENTS.md rules, Biome, ESLint project guards, two-tier changed-lines gate, lint ratchet, knip, React Doctor, husky, commitlint, Claude Code hooks, CI), strict (+ Vitest/MSW, Storybook with a11y tests, Zod response validation, supply-chain, locale checks, bundle budget) or max (+ Playwright E2E with axe, visual regression, Lighthouse CI, Sentry, CODEOWNERS) — to a new repo, or to an existing repo after measuring every rule against it and deciding per rule how strictly it can be applied without breaking work or behaviour. Use when asked to set up, bootstrap, standardize or refactor a frontend repo to this stack, add guardrails or lint enforcement, write AGENTS.md rules with checks, or audit how a repo enforces its rules. For non-React repos, use only the enforcement machinery.
+description: Apply a layered React + Vite + TypeScript frontend architecture (app / pages / features / domain / shared, framework-free business logic, business-agnostic UI) and stack (Tailwind v4, shadcn/ui, TanStack Query, Orval API codegen from OpenAPI, nuqs URL state, React Hook Form + Zod, Zustand, i18next) and its enforced guardrails at one of three levels — core (AGENTS.md rules, Biome, ESLint project guards, two-tier changed-lines gate, lint ratchet, knip, React Doctor, husky, commitlint, Claude Code hooks, CI), strict (+ Vitest/MSW, Storybook with a11y tests, Zod response validation, supply-chain, locale checks, bundle budget) or max (+ Playwright E2E with axe, visual regression, Lighthouse CI, Sentry, CODEOWNERS) — to a new repo, or to an existing repo after measuring every rule against it and deciding per rule how strictly it can be applied without breaking work or behaviour. Use when asked to set up, bootstrap, standardize or refactor a frontend repo to this stack, add guardrails or lint enforcement, write AGENTS.md rules with checks, or audit how a repo enforces its rules. For non-React repos, use only the enforcement machinery.
 ---
 
 # Frontend guardrails
@@ -13,7 +13,7 @@ Pick one with the user before starting; each level includes the ones below it.
 
 | Level | Adds | Cost |
 | --- | --- | --- |
-| **core** (default) | The stack: Orval (React Query hooks + types generated from the backend's OpenAPI/Swagger docs), nuqs (URL state for filters, pagination, tabs), TanStack Query, RHF + Zod, Tailwind v4 + shadcn, i18next. Guardrails: `AGENTS.md` rules each tied to a check, Biome, ESLint + `project/*` guards (layers, feature boundaries, forms, i18n, null handling, styling), two-tier changed-lines gate, per-rule ratchet incl. suppression comments, knip, React Doctor, husky, commitlint, branch names, Claude Code hooks, CI. | Minutes per push. Steps 1–7 below. |
+| **core** (default) | The layered file structure (`references/architecture.md`): one-way layers, framework-free business logic, business-agnostic shared UI. The stack: Orval (React Query hooks + types generated from the backend's OpenAPI/Swagger docs), nuqs (URL state for filters, pagination, tabs), TanStack Query, RHF + Zod, Tailwind v4 + shadcn, i18next. Guardrails: `AGENTS.md` rules each tied to a check, Biome, ESLint + `project/*` guards (layer boundaries, domain purity, agnostic UI, feature boundaries, forms, i18n, null handling, styling), two-tier changed-lines gate, per-rule ratchet incl. suppression comments, knip, React Doctor, husky, commitlint, branch names, Claude Code hooks, CI. | Minutes per push. Steps 1–7 below. |
 | **strict** | Supply-chain locks (7-day release age, build-script allow-list, Renovate, secretlint, audit), Orval Zod schemas + MSW mocks, Vitest + Testing Library + coverage ratchet, Storybook stories as render + a11y tests with a story-required check, locale catalogue check, strictest tsconfig, import-cycle check, bundle budget, React Compiler. | More CI time, tests to write. `references/level-strict.md`. |
 | **max** | Playwright E2E smoke + axe on desktop and mobile, visual regression of every story, Lighthouse CI budgets, Sentry + route error boundaries, CODEOWNERS on guardrail files, PR size limit. | Browser CI jobs, snapshot upkeep, a Sentry project. `references/level-max.md`. |
 
@@ -22,9 +22,10 @@ Greenfield default: strict. Brownfield default: core first, strict once the base
 Read before touching the target:
 
 1. `references/enforcement.md`: how rules become checks (layers, tiers, ratchet, custom guards, common leaks). Do not skip.
-2. `assets/templates/AGENTS.md`: the rules. Each names its enforcing check.
-3. `references/stack.md`: libraries, versions, what each owns, provider order.
-4. `assets/examples/`: a made-up `tasks` feature written to every rule (`model/` → `hooks/` → `components/`). Copy the shape, not the domain.
+2. `references/architecture.md`: the file structure, the layer rule, framework-free business logic and agnostic UI.
+3. `assets/templates/AGENTS.md`: the rules. Each names its enforcing check.
+4. `references/stack.md`: libraries, versions, what each owns, provider order.
+5. `assets/examples/`: a made-up `tasks` feature written to every rule (`domain/` → `hooks/` → `ui/`, a page, and agnostic shared UI). Copy the shape, not the domain.
 
 ## 0. Decide the mode
 
@@ -72,7 +73,7 @@ Add `@tanstack/react-table`, `zustand`, `@tanstack/react-virtual` only when the 
 
 Notes from the test run:
 - React Router 8 ships only `react-router` (no `react-router-dom`); use the nuqs adapter of the installed major (`nuqs/adapters/react-router/v8` or `/v7`).
-- shadcn's default style uses Base UI, a `cn` npm package instead of `src/lib/utils.ts` (delete that file and `clsx`/`tailwind-merge` when nothing imports them), and `Field` instead of the old `Form` component. Forms use RHF `Controller` + `Field` + the kit's `FormError`. For RTL apps pass the RTL option to `shadcn init`.
+- shadcn's default style uses Base UI, a `cn` npm package instead of a local `lib/utils.ts` (delete that file and `clsx`/`tailwind-merge` when nothing imports them), and `Field` instead of the old `Form` component. Forms use RHF `Controller` + `Field` + the kit's `FormError`. For RTL apps pass the RTL option to `shadcn init`.
 - Delete the scaffold's `src/App.*` and `src/assets/` once the router renders the first page.
 
 Merge into the scaffold, never overwrite its files wholesale:
@@ -81,15 +82,18 @@ Merge into the scaffold, never overwrite its files wholesale:
 - `vite.config.ts`: keep the scaffold's plugins (React Compiler preset), add `tailwindcss()` and `resolve.alias` `@` → `src`.
 - `.gitignore`: append the template's lines.
 
+Lay the app out as in `references/architecture.md` (`app / pages / features / domain / shared`; layers import downward only). After `shadcn init`, point its aliases at the shared layer in `components.json`: `"ui": "@/shared/ui/primitives"`, `"components": "@/shared/ui"`, `"lib": "@/shared/lib"`, `"hooks": "@/shared/hooks"`, and move anything it already wrote under `src/components/ui` to `src/shared/ui/primitives`.
+
 Copy from `assets/templates/` (they are written for this layout):
-- `src/main.tsx` (providers: QueryClient, `NuqsAdapter`, router, toaster, dev-only devtools), `src/router.tsx` (one `createBrowserRouter` tree; the root route has `errorElement: <RouteErrorBoundary />`), `src/components/route-error-boundary.tsx`.
-- `src/config/env.ts` + `.env.example` (one line per `VITE_*` var; copy to `.env`), `src/api/instances/{queryInstance,handle-server-error}.ts`, `src/api/query-invalidation.ts`, `src/utils/{assert-never,session}.ts` (+ their tests at strict), `src/types/i18n.ts` (`TranslationKey`), `src/i18n/{index.ts,i18next.d.ts}` (typed keys from day one), `src/components/form/form-error.tsx`.
-- `src/api/instances/http-client.ts` from `assets/examples/infra/http-client.ts`; adapt its auth endpoints.
-- `orval.config.ts` if the backend has OpenAPI docs (Orval generates the React Query hooks and types; `pnpm generate:api`); otherwise hand-written hooks in `src/api/manual` shaped like `assets/examples/api/manual/tasks.ts`.
+- `src/main.tsx` (providers: QueryClient, `NuqsAdapter`, router, toaster, dev-only devtools), `src/app/router.tsx` (one `createBrowserRouter` tree; the root route has `errorElement: <RouteErrorBoundary />`), `src/app/route-error-boundary.tsx`.
+- `src/shared/config/env.ts` + `.env.example` (one line per `VITE_*` var; copy to `.env`), `src/shared/api/{query-client,handle-server-error,query-invalidation,session}.ts`, `src/shared/lib/assert-never.ts` (+ tests at strict), `src/shared/types/i18n.ts` (`TranslationKey`), `src/shared/i18n/{index.ts,i18next.d.ts,form-error.tsx}` (typed keys from day one).
+- `src/shared/api/http-client.ts` from `assets/examples/shared/api/http-client.ts`; adapt its auth endpoints.
+- `orval.config.ts` if the backend has OpenAPI docs (Orval generates the React Query hooks and types into `src/shared/api/generated`; `pnpm generate:api`); otherwise hand-written endpoint hooks in `src/features/<x>/api/`, shaped like `assets/examples/features/tasks/api/tasks.ts`.
+- Each feature exports its public API from `index.ts`, and each route renders a page from `src/pages/` (see `assets/examples/`).
 - All shareable UI state (filters, pagination, tabs, wizard steps) lives in the URL through nuqs parsers in a per-feature `url-state.ts`.
-- i18n catalogue seeded from `assets/examples/i18n/en.json`. If RTL is needed, a `LanguageProvider` sets `document.dir`.
+- i18n catalogue in `src/shared/i18n/locales/`, seeded from `assets/examples/shared/i18n/locales/en.json`. If RTL is needed, a `LanguageProvider` sets `document.dir`.
 - Theme: add `--success`, `--warning`, `--info` (and `-foreground`) to `:root`, `.dark` and `@theme inline` in `src/index.css`, so status colors have tokens (palette classes are banned).
-- `src/components/page-states/` from `assets/examples/components/page-states/`.
+- `src/shared/ui/page-states/` from `assets/examples/shared/ui/page-states/` (business-agnostic: text comes in as props).
 - `doctor.config.json` (React Doctor: skips vendored and generated code). Scripts run React Doctor with `--no-telemetry`: by default it sends a score and crash reports to its servers. Its supply-chain check sends dependency names to Socket.dev; turn it off with `supplyChain: { enabled: false }` if that is not acceptable.
 
 Brownfield: see step 0b. Install only what is missing, and only after the user agrees per library.
@@ -166,7 +170,7 @@ After step 7 passes on core:
 Never clean the repo in one PR:
 1. Kit in, baseline written, CI green. No code changes.
 2. Safe mechanical codemods, one PR each: `no-relative-imports` (autofix), `useBlockStatements` (Biome unsafe fix), import order.
-3. Per feature, when a ticket touches it: logic to `model/`, data access to `hooks/`, touched files fully clean, `pnpm lint:ratchet:update`.
+3. Per feature, when a ticket touches it: business rules to `domain/`, data access to `hooks/`, rendering to `ui/`, shared components made agnostic, touched files fully clean, `pnpm lint:ratchet:update`.
 4. Move a migration rule from tier 2 to tier 1 when its baseline count reaches 0.
 
 ## Rules while applying

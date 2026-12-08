@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { useQueryStates } from 'nuqs'
-import { listTasksQueryOptions, type TaskStatusDto } from '@/api/manual/tasks'
+import { listTasksQueryOptions, type TaskStatusDto } from '@/features/tasks/api/tasks'
 import {
   toListTasksParams,
   toTaskListView,
   toTasks,
-} from '@/features/tasks/model/task'
+} from '@/features/tasks/domain/task'
 import { taskListParsers } from '@/features/tasks/url-state'
 
 const PAGE_SIZE = 20

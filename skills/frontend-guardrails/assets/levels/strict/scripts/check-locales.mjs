@@ -8,7 +8,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { ROOT } from './lib/tools.mjs'
 
-const LOCALES = path.join(ROOT, 'src/i18n/locales') // ADAPT
+const LOCALES = path.join(ROOT, 'src/shared/i18n/locales') // ADAPT
 const REFERENCE = 'en.json' // ADAPT
 const PLURAL = /_(zero|one|two|few|many|other)$/
 const USE =

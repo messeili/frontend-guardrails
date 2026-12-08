@@ -6,6 +6,28 @@ Rules alone are suggestions. Here every rule in `AGENTS.md` names the check that
 
 **Stack:** React 19, Vite, TypeScript, Tailwind v4, shadcn/ui, TanStack Query, **Orval** (generates React Query hooks and types, and optionally Zod schemas and MSW mocks, from your backend's OpenAPI/Swagger docs), **nuqs** (type-safe URL state for filters, pagination, tabs), React Hook Form + Zod, i18next.
 
+## File structure
+
+A layered, feature-first layout (Bulletproof React's feature folders, Feature-Sliced Design's one-way layers, a framework-free domain core):
+
+```
+src/
+  app/              router, providers, error boundary
+  pages/            route screens: compose features, no data, no rules
+  features/<x>/
+    domain/         business rules: pure TypeScript, no React, no UI
+    api/            endpoint hooks
+    hooks/          glue: query + URL state + form + domain
+    ui/             render only
+    index.ts        public API
+  domain/<entity>/  rules shared by features
+  shared/
+    ui/             business-agnostic design system (primitives/ = shadcn)
+    api/ lib/ i18n/ config/ types/
+```
+
+Imports flow one way, `app > pages > features > domain > shared`, and lint rules enforce it: business logic cannot import React, UI libraries, i18n or the API; shared UI cannot import anything business-specific and takes text and data as props; components cannot fetch. Details and a comparison with other layouts: [`references/architecture.md`](skills/frontend-guardrails/references/architecture.md).
+
 ## Install
 
 ### Any agent (Claude Code, Codex, Cursor, Copilot, Gemini CLI, OpenCode, Windsurf and more)
@@ -69,7 +91,7 @@ Each level includes the ones below it. You choose; the skill recommends.
 
 | Level | What you get |
 | --- | --- |
-| **core** | The stack. `AGENTS.md` rules tied to checks. Biome and ESLint with ~30 custom rules (architecture layers, feature boundaries, forms, i18n, null handling, Tailwind-only styling, RTL). A two-tier gate on changed code, a per-rule baseline (suppression comments included), knip, React Doctor, husky, commitlint, branch names, Claude Code hooks, CI. |
+| **core** | The stack and the layered file structure. `AGENTS.md` rules tied to checks. Biome and ESLint with ~35 custom rules (one-way layers, framework-free business logic, business-agnostic shared UI, feature boundaries, forms, i18n, null handling, Tailwind-only styling, RTL). A two-tier gate on changed code, a per-rule baseline (suppression comments included), knip, React Doctor, husky, commitlint, branch names, Claude Code hooks, CI. |
 | **strict** | Supply-chain locks (7-day release age, build-script allow-list, Renovate, secretlint, audit), Orval Zod schemas and MSW mocks, Vitest + Testing Library with a coverage ratchet, Storybook stories run as render and accessibility tests, a check that new components have stories, locale catalogue check, stricter tsconfig, import-cycle check, bundle budget. |
 | **max** | Playwright end-to-end smoke tests with axe on desktop and mobile, visual regression of every story, Lighthouse CI budgets, Sentry and route error boundaries, CODEOWNERS on guardrail files, PR size limit. |
 
@@ -81,6 +103,7 @@ Core and strict were verified end to end on a fresh app (Vite 8, React 19.3, Typ
 | --- | --- |
 | `skills/frontend-guardrails/SKILL.md` | The playbook the agent follows. |
 | `skills/frontend-guardrails/references/enforcement.md` | How rules become checks: layers, tiers, ratchet, custom ESLint rules, common leaks. A good read for any team. |
+| `skills/frontend-guardrails/references/architecture.md` | The file structure, the layer rule, framework-free business logic, agnostic UI, and how it compares with Feature-Sliced Design, Bulletproof React and clean architecture. |
 | `skills/frontend-guardrails/references/existing-repos.md` | Existing repos: inventory, dry-run assessment, per-rule placement, safety policy, rollout. |
 | `skills/frontend-guardrails/references/stack.md` | Libraries, what each owns, provider order. |
 | `skills/frontend-guardrails/references/level-strict.md`, `level-max.md` | What each higher level adds and how it is enforced. |

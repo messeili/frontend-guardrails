@@ -18,13 +18,13 @@ export default defineConfig({
     input,
     output: {
       mode: 'tags-split',
-      target: 'src/api/generated',
-      schemas: 'src/api/generated/model',
+      target: 'src/shared/api/generated',
+      schemas: 'src/shared/api/generated/model',
       client: 'react-query',
       httpClient: 'axios',
       mock: true,
       override: {
-        mutator: { path: 'src/api/instances/http-client.ts', name: 'httpClient' },
+        mutator: { path: 'src/shared/api/http-client.ts', name: 'httpClient' },
       },
     },
   },
@@ -33,7 +33,7 @@ export default defineConfig({
     input,
     output: {
       mode: 'tags-split',
-      target: 'src/api/generated/zod',
+      target: 'src/shared/api/generated/zod',
       client: 'zod',
     },
   },

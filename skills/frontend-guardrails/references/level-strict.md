@@ -15,9 +15,9 @@ Each section: what, install, files, how it is enforced. Uncomment the matching `
 
 Replace `orval.config.ts` with the strict one. Besides the React Query hooks and types it now emits:
 - `mock: true`: MSW handlers with fake data per tag (`pnpm add -D msw @faker-js/faker`). Spread the generated `get…Mock()` lists into `src/test/msw/handlers.ts`.
-- `zod`: a Zod schema per operation in `src/api/generated/zod`.
+- `zod`: a Zod schema per operation in `src/shared/api/generated/zod`.
 
-Rule: `model/` mappers parse the response with the generated schema before mapping (Orval names them after the operation: `ListTasksResponse.parse(dto)`), so a backend contract change fails loudly at the boundary instead of as `undefined` deep in a component. Once all mappers parse, turn on `@typescript-eslint/no-unnecessary-condition` (tier 2 first), which AGENTS.md keeps off until responses are parsed.
+Rule: `domain/` mappers parse the response with the generated schema before mapping (Orval names them after the operation: `ListTasksResponse.parse(dto)`), so a backend contract change fails loudly at the boundary instead of as `undefined` deep in a component. Once all mappers parse, turn on `@typescript-eslint/no-unnecessary-condition` (tier 2 first), which AGENTS.md keeps off until responses are parsed.
 
 ## 3. Tests: Vitest + Testing Library + MSW
 
@@ -29,7 +29,7 @@ Files: `vitest.config.ts` (project `unit`), `src/test/setup.ts` (MSW server, `on
 
 ESLint: add a block for `src/**/*.test.{ts,tsx}` and `src/test/**` turning off `i18next/no-literal-string` (tests assert on rendered text) and adding Vitest globals if used. Nothing else is relaxed.
 
-Enforced by: coverage thresholds on `model/`, `utils/`, `src/api/manual` with `autoUpdate` (thresholds rise with coverage and never fall: a coverage ratchet; commit the updated `vitest.config.ts`); tests on changed files at pre-push; `pnpm test:coverage` in CI. Brownfield: set the thresholds to today's numbers on day one.
+Enforced by: coverage thresholds on `domain/`, `shared/lib/`, `features/*/api/` with `autoUpdate` (thresholds rise with coverage and never fall: a coverage ratchet; commit the updated `vitest.config.ts`); tests on changed files at pre-push; `pnpm test:coverage` in CI. Brownfield: set the thresholds to today's numbers on day one.
 
 ## 4. Storybook: stories as docs, render tests and a11y tests
 
@@ -50,7 +50,7 @@ Then replace `.storybook/main.ts` and `.storybook/preview.tsx` with the template
 
 Enforced by:
 - `pnpm test:stories` (CI): every story renders and passes axe.
-- `scripts/check-stories.mjs` (pre-push and CI, `--base`): a component file added under `src/components/` (ADAPT the folders) without a sibling `*.stories.tsx` fails. `--all` lists existing gaps for brownfield planning.
+- `scripts/check-stories.mjs` (pre-push and CI, `--base`): a component file added under `src/shared/ui/` (ADAPT the folders) without a sibling `*.stories.tsx` fails. `--all` lists existing gaps for brownfield planning.
 - AGENTS.md "Stories" rules: one story per state.
 
 ## 5. i18n catalogue check

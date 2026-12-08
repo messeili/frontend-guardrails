@@ -16,21 +16,21 @@ Tested 2026-12-08 on a fresh app: Vite 8, React 19.3, TypeScript 6, React Router
 
 | Concern | Choice | Notes |
 | --- | --- | --- |
-| Server state | `@tanstack/react-query` v5 | One `QueryClient` in `src/api/instances/queryInstance.ts`; global mutation error toast; opt out with `meta.skipGlobalErrorHandler`. Devtools lazy-loaded in dev only. |
-| HTTP | `axios`, one instance (`src/api/instances/http-client.ts`) | Auth header, `Accept-Language`, 401 refresh queue with replay, forced logout on refresh failure. |
-| API client codegen | `orval` (`orval.config.ts`) | `mode: 'tags-split'`, `client: 'react-query'`, `httpClient: 'axios'`, mutator = the shared instance. Output `src/api/generated` is never hand-edited. Endpoints missing from the spec go in `src/api/manual` in the same style. |
+| Server state | `@tanstack/react-query` v5 | One `QueryClient` in `src/shared/api/query-client.ts`; global mutation error toast; opt out with `meta.skipGlobalErrorHandler`. Devtools lazy-loaded in dev only. |
+| HTTP | `axios`, one instance (`src/shared/api/http-client.ts`) | Auth header, `Accept-Language`, 401 refresh queue with replay, forced logout on refresh failure. |
+| API client codegen | `orval` (`orval.config.ts`) | `mode: 'tags-split'`, `client: 'react-query'`, `httpClient: 'axios'`, mutator = the shared instance. Output `src/shared/api/generated` is never hand-edited. Endpoints missing from the spec go in `features/<x>/api/` in the same style. |
 | URL state | `nuqs` v2 with `nuqs/adapters/react-router/v8` (v7 for React Router 7) | Filters, pagination, tabs, wizard steps. `useSearchParams` is banned by Biome. Parsers live in a `url-state.ts` per feature. |
 | Client state | `zustand` v5 | Only for global or cross-step state; always read through a selector. |
-| Forms | `react-hook-form` + `zod` (v4) + `@hookform/resolvers` | Static schemas in `model/`, messages are i18n keys, `<FormError>` translates. |
+| Forms | `react-hook-form` + `zod` (v4) + `@hookform/resolvers` | Static schemas in `domain/`, messages are i18n keys, `<FormError>` translates. |
 | Tables | `@tanstack/react-table` v8 | |
-| Env | Zod-validated `src/config/env.ts` | Throws at startup if a `VITE_*` var is missing. Code reads `env`, never `import.meta.env`. |
+| Env | Zod-validated `src/shared/config/env.ts` | Throws at startup if a `VITE_*` var is missing. Code reads `env`, never `import.meta.env`. |
 
 ## UI
 
 | Concern | Choice | Notes |
 | --- | --- | --- |
 | Styling | Tailwind v4 via `@tailwindcss/vite`, no `tailwind.config` | `src/index.css` is the only stylesheet: theme tokens in `:root` / `.dark` / `@theme inline`, helpers as `@utility`. `tw-animate-css`. |
-| Components | shadcn/ui (default Base UI style; Radix style also fine), `cn` package, `Field` for forms | `src/components/ui` is shadcn-managed: add with the CLI, not linted. |
+| Components | shadcn/ui (default Base UI style; Radix style also fine), `cn` package, `Field` for forms | `src/shared/ui/primitives` is shadcn-managed: add with the CLI, not linted. |
 | Variants | `class-variance-authority`, `cn` (shadcn's package; older setups: `clsx` + `tailwind-merge`) | |
 | Icons | `lucide-react` | |
 | Toasts | `sonner` | |
@@ -73,4 +73,4 @@ Strict and max add Vitest, Testing Library, MSW, Storybook, secretlint, dependen
 | `validate-branch-name` | `<type>/<slug>` branches. |
 | Node scripts `scripts/lint-changed.mjs`, `scripts/lint-ratchet.mjs` | The two-tier changed-lines gate and the per-rule baseline ratchet. |
 
-Testing: Vitest for `model/` and `utils/` (pure modules are trivially testable because the guards keep React out of them) and Playwright for flows.
+Testing: Vitest for `domain/` and `shared/lib/` (pure modules are trivially testable because the guards keep React out of them) and Playwright for flows.

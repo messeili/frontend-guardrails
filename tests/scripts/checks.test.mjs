@@ -5,19 +5,19 @@ import { makeRepo } from './fixture.mjs'
 describe('check-stories', () => {
   it('fails a new shared component without a story, passes once it has one', () => {
     const repo = makeRepo()
-    repo.write('src/components/old.tsx', 'export const Old = () => null\n')
+    repo.write('src/shared/ui/old.tsx', 'export const Old = () => null\n')
     repo.commit()
     repo.git('switch', '-q', '-c', 'feat/card')
-    repo.write('src/components/card.tsx', 'export const Card = () => null\n')
-    repo.write('src/components/ui/dialog.tsx', 'export const Dialog = () => null\n')
+    repo.write('src/shared/ui/card.tsx', 'export const Card = () => null\n')
+    repo.write('src/shared/ui/primitives/dialog.tsx', 'export const Dialog = () => null\n')
     repo.commit('feat: card')
     const missing = repo.node('scripts/check-stories.mjs', '--base')
     assert.equal(missing.status, 1, missing.out)
-    assert.match(missing.out, /src\/components\/card\.tsx/)
-    assert.doesNotMatch(missing.out, /ui\/dialog/)
+    assert.match(missing.out, /src\/shared\/ui\/card\.tsx/)
+    assert.doesNotMatch(missing.out, /primitives\/dialog/)
     assert.doesNotMatch(missing.out, /old\.tsx/)
 
-    repo.write('src/components/card.stories.tsx', 'export default {}\n')
+    repo.write('src/shared/ui/card.stories.tsx', 'export default {}\n')
     repo.commit('feat: card story')
     const ok = repo.node('scripts/check-stories.mjs', '--base')
     assert.equal(ok.status, 0, ok.out)
@@ -25,7 +25,7 @@ describe('check-stories', () => {
 
   it('--all lists the whole backlog and never fails', () => {
     const repo = makeRepo()
-    repo.write('src/components/old.tsx', 'export const Old = () => null\n')
+    repo.write('src/shared/ui/old.tsx', 'export const Old = () => null\n')
     repo.commit()
     const r = repo.node('scripts/check-stories.mjs', '--all')
     assert.equal(r.status, 0, r.out)
@@ -36,8 +36,8 @@ describe('check-stories', () => {
 describe('check-locales', () => {
   const setup = (en, other, code) => {
     const repo = makeRepo()
-    repo.write('src/i18n/locales/en.json', JSON.stringify(en))
-    repo.write('src/i18n/locales/de.json', JSON.stringify(other))
+    repo.write('src/shared/i18n/locales/en.json', JSON.stringify(en))
+    repo.write('src/shared/i18n/locales/de.json', JSON.stringify(other))
     repo.write('src/features/a/keys.ts', code)
     return repo.node('scripts/check-locales.mjs')
   }

@@ -10,10 +10,10 @@ const config: KnipConfig = {
   // shadcn primitives are vendored: analysed (so what they import counts as
   // used) but never reported; unused ones are removed with the shadcn CLI.
   // Generated code is never edited by hand: Orval writes every endpoint.
-  ignoreFiles: ['src/api/generated/**', 'src/components/ui/**'],
+  ignoreFiles: ['src/shared/api/generated/**', 'src/shared/ui/primitives/**'],
   ignoreIssues: {
-    'src/api/generated/**': ['exports', 'types'],
-    'src/components/ui/**': ['exports', 'types'],
+    'src/shared/api/generated/**': ['exports', 'types'],
+    'src/shared/ui/primitives/**': ['exports', 'types'],
   },
 }
 

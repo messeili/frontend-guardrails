@@ -77,54 +77,112 @@ const TIER_2 = new Set([
   'project/no-null-checks-in-components',
 ])
 
-// Architecture layers (AGENTS.md > Architecture). Patterns are regexes so the
-// relative form (../api/x) is caught too until no-relative-imports rewrites it;
-// `(/|$)` keeps `react` from matching `react-dropzone`.
-const PURE_MODULE_HINT =
-  'Pure module (model/ or utils/): no React, i18n, routing, query, store or URL-state imports. Put the glue in a hook under features/<x>/hooks/.'
+// Architecture (AGENTS.md > Architecture; references/architecture.md).
+// Patterns are regexes so the relative form (../api/x) is caught too until
+// no-relative-imports rewrites it; `(/|$)` keeps `react` from matching
+// `react-dropzone`.
+
+// ADAPT: the layers, top to bottom, as path regexes from the repo root. A file
+// may import from its own layer and the layers below it, never above.
+// Brownfield: map the repo's existing folders here before moving anything.
+const LAYERS = {
+  layers: [
+    { name: 'app', pattern: '^src/(app/|main\\.tsx$|index\\.css$)' },
+    { name: 'pages', pattern: '^src/pages/' },
+    { name: 'features', pattern: '^src/features/' },
+    { name: 'domain', pattern: '^src/domain/' },
+    { name: 'shared', pattern: '^src/shared/' },
+  ],
+}
+
+const REL = String.raw`(@/|(\./|\.\./)+)`
+// UI and glue libraries: none of them belong in business logic.
+const UI_LIBS = String.raw`^(react|react-dom|react-i18next|nuqs|react-router(-dom)?|react-hook-form|@hookform/resolvers|zustand|axios|sonner|lucide-react|class-variance-authority|cn|clsx|tailwind-merge|framer-motion|motion|@base-ui/react|@radix-ui/[^/]+)(/|$)`
+
+const DOMAIN_HINT =
+  'Business logic is framework-free TypeScript: no React, UI, i18n, routing, data fetching or state libraries. Take plain values in, return plain values (or translation keys); wire it to React in features/<x>/hooks/.'
+// Business logic (features/<x>/domain, src/domain) and pure shared helpers.
 const PURE_MODULE_IMPORTS = {
   patterns: [
+    { regex: UI_LIBS, message: DOMAIN_HINT },
+    { regex: '^@tanstack/', message: DOMAIN_HINT },
     {
-      regex:
-        '^(react|react-dom|react-i18next|i18next|nuqs|react-router(-dom)?)(/|$)',
-      message: PURE_MODULE_HINT,
-    },
-    { regex: '^@tanstack/', message: PURE_MODULE_HINT },
-    {
-      regex: String.raw`^(@/|(\./|\.\./)+)(i18n|stores)(/|$)`,
-      message: PURE_MODULE_HINT,
+      // i18next types (ParseKeys for TranslationKey) are fine; the runtime is not.
+      regex: '^i18next(/|$)',
+      allowTypeImports: true,
+      message: DOMAIN_HINT,
     },
     {
-      regex: String.raw`^(@/|(\./|\.\./)+)api/(?!generated/model(/|$))`,
+      regex: String.raw`^${REL}(app|pages)(/|$)|^${REL}shared/(ui|i18n|config)(/|$)`,
+      message: DOMAIN_HINT,
+    },
+    {
+      regex: String.raw`^${REL}features/[^/]+/(ui|hooks)(/|$)|^(\./|\.\./)+(ui|hooks)(/|$)`,
+      message: `${DOMAIN_HINT} The domain is the bottom of a feature: ui and hooks import it, never the reverse.`,
+    },
+    {
+      // Types (DTOs) from the API layer are fine; calling it is not.
+      regex: String.raw`^${REL}(shared/api|features/[^/]+/api)(/(?!generated/model(/|$))|$)|^(\./|\.\./)+api(/|$)`,
       allowTypeImports: true,
       message:
-        'Pure modules take only types and @/api/generated/model/** from the API layer. Call the endpoint from a hook and pass the data in.',
+        'Business logic takes only types from the API layer. Call the endpoint from a hook and pass the data in.',
     },
   ],
 }
+
+const SHARED_UI_HINT =
+  'Shared UI is business-agnostic: it knows no features, pages, domain types, API, i18n, routing or app state. Take data, text and callbacks as props; translate and fetch in the feature that uses it.'
+// The design system (src/shared/ui, shadcn primitives excluded): reusable in
+// any app, so no knowledge of this one. Type imports count too.
+const SHARED_UI_IMPORTS = {
+  patterns: [
+    {
+      regex: String.raw`^${REL}(app|pages|features|domain)(/|$)|^${REL}shared/(api|i18n|config|types)(/|$)`,
+      message: SHARED_UI_HINT,
+    },
+    {
+      regex: String.raw`^(react-i18next|i18next|nuqs|react-router(-dom)?|zustand|axios|react-hook-form)(/|$)|^@tanstack/`,
+      message: SHARED_UI_HINT,
+    },
+  ],
+}
+
+// Feature UI and pages: render only; data, permissions and state come from
+// the feature's hooks.
 const COMPONENT_IMPORTS = {
   patterns: [
     {
-      regex: String.raw`^(@/|(\./|\.\./)+)api(/|$)`,
+      regex: String.raw`^${REL}(shared/api|features/[^/]+/api)(/|$)|^(\./|\.\./)+api(/|$)`,
       allowTypeImports: true,
       message:
-        'Components only render. Read server state through a feature hook (features/<x>/hooks/), not @/api (types are fine).',
+        'Components only render. Read server state through a feature hook (features/<x>/hooks/), not the API layer (types are fine).',
     },
     {
-      regex: String.raw`^(@/|(\./|\.\./)+)stores(/|$)`,
+      regex: '^(@tanstack/react-query|zustand|axios)(/|$)',
       message:
-        'Components read stores through a feature hook that applies the selector, not @/stores directly.',
+        'No data or store libraries in components. Wrap the query, mutation or store selector in a feature hook.',
     },
     {
-      regex: '^@tanstack/react-query(/|$)',
+      regex: String.raw`^${REL}(features/[^/]+/)?stores?(/|$)`,
       message:
-        'No @tanstack/react-query in components. Wrap the query or mutation in a feature hook.',
+        'Components read stores through a feature hook that applies the selector.',
     },
     {
       // ADAPT: the module holding role / permission predicates.
-      regex: String.raw`^(@/|(\./|\.\./)+)constants/route-permissions$`,
+      regex: String.raw`^${REL}shared/lib/permissions$`,
       message:
         'Role and permission predicates belong in a hook or route guard; expose a boolean from a feature hook.',
+    },
+  ],
+}
+
+// Hooks sit between ui and domain: they never import the feature's UI.
+const HOOK_IMPORTS = {
+  patterns: [
+    {
+      regex: String.raw`^${REL}features/[^/]+/ui(/|$)|^(\./|\.\./)+ui(/|$)|^${REL}(pages|app)(/|$)`,
+      message:
+        'Hooks return values and callbacks; they do not import components, pages or the app shell.',
     },
   ],
 }
@@ -132,10 +190,10 @@ const COMPONENT_IMPORTS = {
 const HTTP_CLIENT_IMPORTS = {
   patterns: [
     {
-      regex: String.raw`^axios(/|$)|^(@/|(\./|\.\./)+)api/instances(/|$)`,
+      regex: String.raw`^axios(/|$)|^${REL}shared/api/(http-client|query-client)(/|$)`,
       allowTypeImports: true,
       message:
-        'HTTP goes through src/api: add the endpoint to src/api/manual (httpClient) or regenerate, then call it from a feature hook.',
+        'HTTP goes through the API layer: add the endpoint to features/<x>/api (on httpClient) or regenerate with Orval, then call it from a feature hook.',
     },
   ],
 }
@@ -172,7 +230,8 @@ function tierLevels(configs) {
 }
 
 const config = tseslint.config(
-  { ignores: ['dist', 'src/components/ui', 'src/api/generated'] },
+  // Vendored and generated code: shadcn primitives and Orval output.
+  { ignores: ['dist', 'src/shared/ui/primitives', 'src/shared/api/generated'] },
   {
     files: ['**/*.{ts,tsx,mts,cts,jsx}'],
     plugins: { project: projectGuards },
@@ -224,7 +283,7 @@ const config = tseslint.config(
       'project/no-t-argument': 'error',
       // Literal keys are semantic dot paths (AGENTS.md > i18n keys). Tier 2.
       'project/semantic-i18n-key': 'warn',
-      // Forms (AGENTS.md > Forms): static schema in model/, keys as messages,
+      // Forms (AGENTS.md > Forms): static schema in domain/, keys as messages,
       // zodResolver + defaultValues, no effects writing form values.
       'project/static-zod-schema': 'error',
       'project/no-t-in-schema': 'error',
@@ -293,26 +352,26 @@ const config = tseslint.config(
     },
   },
   {
-    // Defaults are decided in model/ mappers, never at the point of use.
-    // src/api is the boundary too; its manual hooks mirror Orval's generated
-    // code, which narrows mutation options with `in`.
+    // Defaults are decided in domain/ mappers, never at the point of use. The
+    // API layer is the boundary too; manual endpoint hooks mirror Orval's
+    // generated code, which narrows mutation options with `in`.
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/**/model/**', 'src/api/**'],
+    ignores: ['src/**/domain/**', 'src/shared/api/**', 'src/features/*/api/**'],
     rules: { 'project/no-literal-fallback': 'warn' },
   },
   {
-    files: ['src/api/**'],
+    files: ['src/shared/api/**', 'src/features/*/api/**'],
     rules: { 'project/no-in-narrowing': 'off' },
   },
   {
     // null <-> undefined is converted once, at the boundary.
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/api/**', 'src/**/model/**'],
+    ignores: ['src/shared/api/**', 'src/features/*/api/**', 'src/**/domain/**'],
     rules: { 'project/no-nullish-conversion': 'error' },
   },
   {
-    // Components render complete view models; null handling lives in model/.
-    files: ['src/features/**/components/**/*.tsx', 'src/components/**/*.tsx'],
+    // Components render complete view models; null handling lives in domain/.
+    files: ['src/**/ui/**/*.tsx', 'src/pages/**/*.tsx'],
     rules: { 'project/no-null-checks-in-components': 'warn' },
   },
   {
@@ -346,52 +405,61 @@ const config = tseslint.config(
     },
   },
   {
-    // Business rules are plain TypeScript: no React, no glue libraries.
-    files: ['src/**/model/**', 'src/**/utils/**', 'src/utils/**'],
+    // Layers import downward only: app > pages > features > domain > shared.
+    files: ['src/**/*.{ts,tsx}'],
+    rules: { 'project/layer-boundaries': ['error', LAYERS] },
+  },
+  {
+    // Business logic is framework-free: no React, UI, i18n, data or state libs.
+    files: ['src/**/domain/**', 'src/shared/lib/**', 'src/shared/types/**'],
     rules: { 'project/pure-module-imports': ['error', PURE_MODULE_IMPORTS] },
   },
   {
-    // Components only render; data access goes through feature hooks. Tier 2.
-    files: ['src/features/**/components/**/*.tsx', 'src/components/**/*.tsx'],
+    // The design system knows nothing about this app's business.
+    files: ['src/shared/ui/**'],
+    rules: { 'project/ui-agnostic-imports': ['error', SHARED_UI_IMPORTS] },
+  },
+  {
+    // Feature UI and pages only render; data access goes through hooks.
+    files: ['src/features/*/ui/**/*.tsx', 'src/pages/**/*.tsx'],
     rules: { 'project/component-imports': ['warn', COMPONENT_IMPORTS] },
   },
   {
-    // Requests go through src/api: no axios / httpClient elsewhere (types ok).
+    files: ['src/features/*/hooks/**'],
+    rules: { 'project/hook-imports': ['error', HOOK_IMPORTS] },
+  },
+  {
+    // Requests go through the API layer: no axios / httpClient elsewhere (types ok).
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/api/**', 'src/main.tsx'],
+    ignores: ['src/shared/api/**', 'src/features/*/api/**', 'src/main.tsx'],
     rules: {
       'project/http-client-imports': ['error', HTTP_CLIENT_IMPORTS],
     },
   },
   {
-    files: ['src/features/**', 'src/components/**', 'src/hooks/**'],
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/shared/api/**'],
     rules: { 'project/no-fetch': 'error' },
   },
   {
-    // Query keys are typed out only next to the endpoint (src/api, features/<x>/api).
-    files: [
-      'src/features/**',
-      'src/components/**',
-      'src/hooks/**',
-      'src/utils/**',
-      'src/stores/**',
-    ],
-    ignores: ['src/features/**/api/**'],
+    // Query keys are typed out only next to the endpoint (the API layer).
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/shared/api/**', 'src/features/*/api/**'],
     rules: { 'project/query-key-helpers': 'error' },
   },
   {
     // The helpers these guards point people to must be allowed to do the thing.
-    files: ['src/config/env.ts'],
+    files: ['src/shared/config/env.ts'],
     rules: { 'project/no-import-meta-env': 'off' },
   },
   {
     // ADAPT: brand logos that must keep trademark colors.
-    files: ['src/components/icons/**'],
+    files: ['src/shared/ui/icons/**'],
     rules: { 'project/no-hardcoded-colors': 'off' },
   },
   {
     // Icon sets are many tiny SVG components on purpose.
-    files: ['src/components/icons/**', 'src/**/*-icons.tsx'],
+    files: ['src/shared/ui/icons/**', 'src/**/*-icons.tsx'],
     rules: { 'project/one-component-per-file': 'off' },
   },
   {
@@ -400,7 +468,7 @@ const config = tseslint.config(
   },
   {
     // ADAPT: the one module allowed to touch web storage.
-    files: ['src/utils/session.ts'],
+    files: ['src/shared/api/session.ts'],
     rules: { 'project/no-direct-web-storage': 'off' },
   }
 )
@@ -408,8 +476,11 @@ const config = tseslint.config(
 // Named exports are for the kit's tests; ESLint reads only the default export.
 export {
   COMPONENT_IMPORTS,
+  HOOK_IMPORTS,
   HTTP_CLIENT_IMPORTS,
+  LAYERS,
   PURE_MODULE_IMPORTS,
+  SHARED_UI_IMPORTS,
   TAILWIND_RESTRICTED,
   TIER_2,
 }

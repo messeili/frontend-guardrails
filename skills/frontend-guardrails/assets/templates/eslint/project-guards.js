@@ -951,7 +951,7 @@ const queryKeyHelpers = {
   },
   create(context) {
     const message =
-      'Hand-built query key. Use the endpoint helper (getXQueryKey(params), the queryOptions() of src/api/manual) or invalidateQueriesByEndpoint; literal keys drift from the hook that owns them.'
+      'Hand-built query key. Use the endpoint helper (getXQueryKey(params), the queryOptions() next to the endpoint) or invalidateQueriesByEndpoint; literal keys drift from the hook that owns them.'
     return {
       'Property[key.name="queryKey"]'(node) {
         if (startsWithLiteral(node.value)) {
@@ -966,6 +966,91 @@ const queryKeyHelpers = {
           context.report({ node: node.arguments[0], message })
         }
       },
+    }
+  },
+}
+
+/**
+ * Path of an import target relative to the repo root (`src/...`), or null for
+ * packages. Resolves the `@/` alias and relative specifiers.
+ */
+function targetPath(context, spec) {
+  if (spec.startsWith('@/')) {
+    return `src/${spec.slice(2)}`
+  }
+  if (!isRelativeSpecifier(spec)) {
+    return null
+  }
+  const abs = path.resolve(path.dirname(context.filename), spec)
+  return path.relative(context.cwd, abs).split(path.sep).join('/')
+}
+
+/** Index of the first layer whose pattern matches `rel`, or -1. */
+const layerIndex = (layers, rel) =>
+  rel === null ? -1 : layers.findIndex((l) => l.re.test(rel))
+
+/**
+ * Layers import downward only (options: ordered layers, top first). Same-layer
+ * imports are allowed; between features, feature-public-api applies.
+ */
+const layerBoundaries = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'Layers import only from their own layer or below.' },
+    schema: [
+      {
+        type: 'object',
+        properties: {
+          layers: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                name: { type: 'string' },
+                pattern: { type: 'string' },
+              },
+              required: ['name', 'pattern'],
+              additionalProperties: false,
+            },
+          },
+        },
+        required: ['layers'],
+        additionalProperties: false,
+      },
+    ],
+  },
+  create(context) {
+    const layers = (context.options[0]?.layers ?? []).map((l) => ({
+      name: l.name,
+      re: new RegExp(l.pattern),
+    }))
+    const self = path
+      .relative(context.cwd, context.filename)
+      .split(path.sep)
+      .join('/')
+    const own = layerIndex(layers, self)
+    if (own === -1) {
+      return {}
+    }
+    const order = layers.map((l) => l.name).join(' > ')
+    const check = (source) => {
+      if (typeof source?.value !== 'string') {
+        return
+      }
+      const target = layerIndex(layers, targetPath(context, source.value))
+      if (target !== -1 && target < own) {
+        context.report({
+          node: source,
+          message: `Layer "${layers[own].name}" cannot import from "${layers[target].name}" (layers import downward only: ${order}). Move the shared piece down a layer, or pass it in from above.`,
+        })
+      }
+    }
+    return {
+      ImportDeclaration: (node) => check(node.source),
+      ExportNamedDeclaration: (node) => check(node.source),
+      ExportAllDeclaration: (node) => check(node.source),
+      ImportExpression: (node) =>
+        node.source.type === 'Literal' && check(node.source),
     }
   },
 }
@@ -1005,9 +1090,12 @@ export default {
     // Feature boundaries: other features only through their index.ts.
     'feature-public-api': featurePublicApi,
     'no-t-argument': noTArgument,
-    // Architecture layers (AGENTS.md > Architecture); options in eslint.config.js.
+    // Architecture (AGENTS.md > Architecture); options in eslint.config.js.
+    'layer-boundaries': layerBoundaries,
     'pure-module-imports': restrictedImports,
+    'ui-agnostic-imports': restrictedImports,
     'component-imports': restrictedImports,
+    'hook-imports': restrictedImports,
     'semantic-i18n-key': semanticI18nKey,
     // Forms (AGENTS.md > Forms).
     'static-zod-schema': staticZodSchema,
@@ -1026,24 +1114,24 @@ export default {
     'query-key-helpers': queryKeyHelpers,
     'no-fetch': selectorRule(
       'CallExpression[callee.name="fetch"], CallExpression[callee.object.name=/^(window|globalThis|self)$/][callee.property.name="fetch"]',
-      'No fetch() in features. Add the endpoint to src/api (Orval or a manual hook on httpClient) and call it from a feature hook.',
+      'No fetch() outside the API layer. Add the endpoint to features/<x>/api (on httpClient) or regenerate with Orval, and call it from a feature hook.',
       'Every request goes through the shared Axios instance.'
     ),
     'no-physical-direction-classes': noPhysicalDirectionClasses,
     'no-import-meta-env': selectorRule(
       'MemberExpression[object.type="MetaProperty"][property.name="env"]',
-      'Read env through `env` from @/config/env, not import.meta.env.',
-      'Environment variables are validated once in src/config/env.ts.'
+      'Read env through `env` from @/shared/config/env, not import.meta.env.',
+      'Environment variables are validated once in src/shared/config/env.ts.'
     ),
     'no-raw-role-strings': selectorRule(
       // ADAPT: the project's role enum values.
       'BinaryExpression[operator=/^[!=]==?$/] > Literal[value=/^(ADMIN|EDITOR|VIEWER)$/]',
-      'Compare against the generated enums or use the predicates in @/constants/route-permissions.',
+      'Compare against the generated enums or use the shared predicates (ADAPT: e.g. @/shared/lib/permissions).',
       'Role checks go through enums and shared predicates.'
     ),
     'no-direct-web-storage': selectorRule(
       'MemberExpression[object.name=/^(sessionStorage|localStorage)$/], MemberExpression[object.name=/^(window|globalThis|self)$/][property.name=/^(sessionStorage|localStorage)$/]',
-      'Go through src/utils/session.ts (or another storage helper) instead of touching web storage directly.',
+      'Go through src/shared/api/session.ts (or another storage helper) instead of touching web storage directly.',
       'Web storage access is centralised so keys and serialisation stay consistent.'
     ),
     // Null handling (AGENTS.md > Null handling), eslint/guards/nullish.js.

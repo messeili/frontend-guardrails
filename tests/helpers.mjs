@@ -17,12 +17,16 @@ RuleTester.describe = describe
 RuleTester.it = it
 RuleTester.itOnly = it.only
 
-export const ruleTester = new RuleTester({
-  languageOptions: {
-    parser: tseslint.parser,
-    parserOptions: { ecmaFeatures: { jsx: true } },
-  },
-})
+/** A RuleTester for TS + JSX; it reads ESLint's cwd when created. */
+export const makeRuleTester = () =>
+  new RuleTester({
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+  })
+
+export const ruleTester = makeRuleTester()
 
 const load = async (rel) =>
   import(pathToFileURL(path.join(TEMPLATES, rel)).href)

@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { mswLoader } from 'msw-storybook-addon/csf3'
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { handlers } from '@/test/msw/handlers'
-import '@/i18n'
+import '@/shared/i18n'
 import '@/index.css'
 
 const preview: Preview = {

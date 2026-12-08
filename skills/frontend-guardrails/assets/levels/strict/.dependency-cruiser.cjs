@@ -12,7 +12,7 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
-    exclude: { path: ['src/api/generated'] },
+    exclude: { path: ['src/shared/api/generated'] },
     tsPreCompilationDeps: true,
     tsConfig: { fileName: 'tsconfig.app.json' },
   },

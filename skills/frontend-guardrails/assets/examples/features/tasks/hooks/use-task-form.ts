@@ -3,13 +3,13 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { TASKS_ENDPOINT, useCreateTask } from '@/api/manual/tasks'
-import { invalidateQueriesByEndpoint } from '@/api/query-invalidation'
+import { TASKS_ENDPOINT, useCreateTask } from '@/features/tasks/api/tasks'
+import { invalidateQueriesByEndpoint } from '@/shared/api/query-invalidation'
 import {
   taskFormDefaults,
   taskFormSchema,
   toCreateTaskRequest,
-} from '@/features/tasks/model/task-form'
+} from '@/features/tasks/domain/task-form'
 
 /** Create-task form: validation through the resolver, submit through the mutation. */
 export function useTaskForm(onCreated: () => void) {

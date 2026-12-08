@@ -10,11 +10,11 @@ import path from 'node:path'
 import { baseRef } from './lib/base.mjs'
 import { ROOT } from './lib/tools.mjs'
 
-// ADAPT: folders whose components must have stories. Feature components are
-// optional; add 'src/features/' to require them too.
-const REQUIRED_UNDER = ['src/components/']
+// ADAPT: folders whose components must have stories: the business-agnostic
+// design system. Feature UI is optional; add 'src/features/' to require it.
+const REQUIRED_UNDER = ['src/shared/ui/']
 const EXEMPT = [
-  /^src\/components\/ui\//, // shadcn primitives, vendored
+  /^src\/shared\/ui\/primitives\//, // shadcn primitives, vendored
   /\.(stories|test)\.tsx$/,
   /(^|\/)index\.tsx$/,
   /-icons\.tsx$/,

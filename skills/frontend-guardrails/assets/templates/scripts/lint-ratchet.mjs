@@ -151,7 +151,7 @@ const SUPPRESSIONS = {
   'suppressions:ts-ignore': /@ts-(ignore|expect-error|nocheck)/g,
 }
 const SUPPRESSION_SCOPE = /^src\/.*\.(ts|tsx|js|jsx|css)$/
-const SUPPRESSION_SKIP = /^src\/(api\/generated|components\/ui)\//
+const SUPPRESSION_SKIP = /^src\/shared\/(api\/generated|ui\/primitives)\//
 
 function suppressionCounts() {
   const counts = {}

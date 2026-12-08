@@ -65,8 +65,9 @@ The kit's `src/` files are written for a new app. In an existing one:
 
 | Kit file | Existing app |
 | --- | --- |
-| `src/main.tsx`, `src/router.tsx`, `queryInstance.ts`, `http-client.ts`, `env.ts`, `src/i18n/*` | Never copied over the app's own. Point the rule's ADAPT glob or message at the app's equivalent (its HTTP client, its env module, its storage helper), or drop the rule with its AGENTS.md line. |
-| `route-error-boundary.tsx`, `form-error.tsx`, `session.ts`, `assert-never.ts`, `query-invalidation.ts`, `src/types/i18n.ts` | Added as new files only when the rule that points to them is kept and the app has no equivalent. |
+| `src/main.tsx`, `src/app/router.tsx`, `query-client.ts`, `http-client.ts`, `env.ts`, `src/shared/i18n/*` | Never copied over the app's own. Point the rule's ADAPT glob or message at the app's equivalent (its HTTP client, its env module, its storage helper), or drop the rule with its AGENTS.md line. |
+| `route-error-boundary.tsx`, `form-error.tsx`, `session.ts`, `assert-never.ts`, `query-invalidation.ts`, `src/shared/types/i18n.ts` | Added as new files only when the rule that points to them is kept and the app has no equivalent. |
+| Folder layout | Never moved in the setup PR. Map the existing folders onto `LAYERS` in `eslint.config.js` (and the globs of the separation rules) so the rules check the repo as it is; the assessment then shows what each rule would cost. Moving folders to `references/architecture.md`'s layout is its own PR per area, mechanical (`git mv` + import rewrite), with no behaviour change. |
 | tsconfig flags (`strict`, `noUncheckedIndexedAccess`, …) | Only through section 5's level table: one flag at a time, only when the error count is small. |
 | `AGENTS.md` | Merged with the repo's existing docs; its rules match the agreed placement table. |
 

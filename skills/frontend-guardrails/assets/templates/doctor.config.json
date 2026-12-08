@@ -1,18 +1,10 @@
 {
   "ignore": {
-    "files": [
-      "src/components/ui/**",
-      "src/api/generated/**"
-    ],
+    "files": ["src/shared/ui/primitives/**", "src/shared/api/generated/**"],
     "overrides": [
       {
-        "files": [
-          "src/api/manual/**",
-          "src/features/*/api/**"
-        ],
-        "rules": [
-          "react-doctor/query-mutation-missing-invalidation"
-        ]
+        "files": ["src/features/*/api/**"],
+        "rules": ["react-doctor/query-mutation-missing-invalidation"]
       }
     ]
   }

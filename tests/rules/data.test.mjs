@@ -51,7 +51,7 @@ ruleTester.run('zustand-selector-required', rule('zustand-selector-required'), {
   invalid: [{ code: 'const store = useAuthStore()', errors: 1 }],
 })
 
-const component = file('src/features/tasks/components/task-card.tsx')
+const component = file('src/features/tasks/ui/task-card.tsx')
 
 ruleTester.run('one-component-per-file', rule('one-component-per-file'), {
   valid: [

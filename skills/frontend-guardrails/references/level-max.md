@@ -38,7 +38,7 @@ Paid alternative: Chromatic (`pnpm add -D chromatic`, `pnpm exec chromatic --exi
 
 ## 4. Error monitoring (Sentry)
 
-`pnpm add @sentry/react` (+ `@sentry/vite-plugin` for source-map upload in CI, token as a CI secret). Files: `src/config/monitoring.ts` (`initMonitoring()` in `main.tsx`, production only, no PII), `src/hooks/use-report-error.ts`, and `src/components/route-error-boundary.tsx`, which replaces the core one with a reporting version. Add `SENTRY_DSN` (optional) and `APP_ENV` to the env schema.
+`pnpm add @sentry/react` (+ `@sentry/vite-plugin` for source-map upload in CI, token as a CI secret). Files: `src/app/monitoring.ts` (`initMonitoring()` in `main.tsx`, production only, no PII), `src/app/use-report-error.ts`, and `src/app/route-error-boundary.tsx`, which replaces the core one with a reporting version. Add `SENTRY_DSN` (optional) and `APP_ENV` to the env schema.
 
 Rule: routes that should fail on their own get `errorElement: <RouteErrorBoundary />` too (review; the root route has it from core). The user creates the Sentry project and DSN.
 

@@ -14,7 +14,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       // Business rules and pure helpers carry the coverage bar.
-      include: ['src/**/model/**', 'src/utils/**', 'src/api/manual/**'],
+      include: ['src/**/domain/**', 'src/shared/lib/**', 'src/features/*/api/**'],
       exclude: ['**/*.test.*', '**/*.stories.*'],
       // ADAPT: greenfield keeps these. Brownfield starts at today's numbers;
       // autoUpdate raises the thresholds as coverage grows, never lowers them.

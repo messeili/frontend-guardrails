@@ -59,7 +59,7 @@ No `biome-ignore`, `eslint-disable`, `@ts-ignore`/`@ts-expect-error`, rule overr
 `eslint/project-guards.js` is a local ESLint plugin (`project/*`). Most rules are 3 lines because they use two helpers:
 
 - `selectorRule(selector, message, description)`: report any AST node matching an esquery selector. Example: `CallExpression[callee.name=/^use[A-Z]\w*Store$/][arguments.length=0]` = "Zustand store read without a selector".
-- `restrictedImports`: typescript-eslint's `no-restricted-imports` registered under several project ids (`pure-module-imports`, `component-imports`, `http-client-imports`) with options set per glob in `eslint.config.js`. This is how **architecture layers** are enforced: a file under `model/` cannot import React, i18n, query, router, stores or the HTTP layer; a component cannot import `@/api` at runtime, stores or react-query.
+- `restrictedImports`: typescript-eslint's `no-restricted-imports` registered under several project ids (`pure-module-imports`, `ui-agnostic-imports`, `component-imports`, `hook-imports`, `http-client-imports`) with options set per glob in `eslint.config.js`. This is how **architecture** is enforced: `project/layer-boundaries` keeps imports flowing `app > pages > features > domain > shared`; business logic (`domain/`) cannot import React, UI libraries, i18n, query, router, stores or the HTTP layer; shared UI cannot import anything business-specific; feature UI cannot touch the API layer, query or stores. See `architecture.md`.
 
 Every message tells the reader **what to do instead**, not only what is wrong. That matters more for agents than humans: the message is the fix instruction.
 
@@ -77,7 +77,7 @@ Recipe for a new rule:
 - **Knip** is whole-project only, so it never runs per file or per commit: pre-push and CI.
 - **tsc** is `pnpm type-check`; not in a hook (too slow), must be in CI.
 - **React Doctor** is a second opinion on React semantics (effects, renders, query invalidation, security) with a score. It runs with `--scope lines`, which matches the changed-lines gate; `--scope changed` also reports old findings anywhere in a touched file. Pin the version: a new release adds rules and shifts the score.
-- Generated code (`src/api/generated`) and shadcn primitives (`src/components/ui`) are excluded everywhere.
+- Generated code (`src/shared/api/generated`) and shadcn primitives (`src/shared/ui/primitives`) are not linted: they are rewritten by `pnpm generate:api` and the shadcn CLI, so fixes there would be lost.
 
 ## 7. Git and authorship
 
@@ -98,4 +98,4 @@ All hooks and scripts are plain Node (no bash, jq, or global binaries), call too
 - **Two rule files drift.** A local `CLAUDE.md` or Cursor rule that repeats `AGENTS.md` goes stale. Keep one source; the others point to it.
 - **A whole-file rule override to allow one legacy line.** It lets every future violation in that file through. Use the legacy list (changed-lines only) instead.
 - **Shared helpers that break their own rules** (natural-language i18n keys in error states, palette colors in page states). Agents copy nearby code; fix the shared pieces first.
-- **No tests for pure modules.** The layer rules make `model/` trivially testable; add Vitest for it.
+- **No tests for pure modules.** The layer rules make `domain/` trivially testable; add Vitest for it.

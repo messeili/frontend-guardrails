@@ -88,10 +88,14 @@ function contentAfter(abs, toolInput) {
 
 /** True when the file exists in HEAD of the checkout that holds it. */
 function isCommitted(abs) {
-  const r = spawnSync('git', ['ls-files', '--error-unmatch', path.basename(abs)], {
-    cwd: path.dirname(abs),
-    windowsHide: true,
-  })
+  const r = spawnSync(
+    'git',
+    ['ls-files', '--error-unmatch', path.basename(abs)],
+    {
+      cwd: path.dirname(abs),
+      windowsHide: true,
+    }
+  )
   return r.status === 0
 }
 

@@ -8,7 +8,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/lint-edited-file.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/lint-edited-file.mjs"
+            ],
             "timeout": 60
           }
         ]
@@ -21,7 +23,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/block-custom-css.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/block-custom-css.mjs"
+            ],
             "timeout": 10
           }
         ]
